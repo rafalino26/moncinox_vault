@@ -39,6 +39,15 @@ test('income and transaction pending histories stay separate and income acknowle
   assert.equal(rows.length, 1); assert.equal(rows[0].syncEditable, false);
 });
 
+test('pending income edit projects owner, amount and date once, leaving server totals input untouched', () => {
+  const { mergeIncomeHistory } = loadModule('src/app/lib/transaction-history.ts');
+  const server = { id: 'income-target', jumlah: 10000, sumber: 'Saya', createdAt: new Date('2026-11-25T12:00:00Z') };
+  const pending = { ...item, kind: 'income-update', target: { id: server.id, expected: item.transaction }, transaction: { ...item.transaction, jumlah: 50000, sumber: 'Pacar_Saya', tanggal: '2026-12-05T00:00:00Z' }, attempted: false, revision: 1 };
+  const rows = mergeIncomeHistory([server], [pending]);
+  assert.equal(rows.length, 1); assert.equal(rows[0].jumlah, 50000); assert.equal(rows[0].sumber, 'Pacar_Saya');
+  assert.equal(server.jumlah, 10000); assert.equal(server.sumber, 'Saya'); assert.equal(rows[0].syncEditable, true);
+});
+
 test('server acknowledgement with a local item still present shows one row and preserves server edits', () => {
   const saved = { ...item.transaction, id: item.id, keterangan: 'Edited by partner', jumlah: 30000, tanggal: new Date(item.transaction.tanggal), createdAt: new Date(item.createdAt) };
   const result = mergeTransactionHistory([saved], [item]);

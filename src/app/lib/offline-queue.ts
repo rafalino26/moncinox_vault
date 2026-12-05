@@ -2,7 +2,7 @@ import { parseTransactionDate } from './dates';
 import { assertAppWritable } from './app-update-gate';
 
 export type PendingInput = { jumlah: number; sumber: 'Saya' | 'Pacar_Saya'; tipe: 'pengeluaran' | 'tabungan'; tanggal: string; keterangan: string };
-export type MutationKind = 'create' | 'update' | 'delete' | 'income-create' | 'income-delete';
+export type MutationKind = 'create' | 'update' | 'delete' | 'income-create' | 'income-update' | 'income-delete';
 export type MutationTarget = { id: string; expected: PendingInput };
 export type QueuedTransaction = { id: string; transaction: PendingInput; createdAt: number; state: 'waiting' | 'blocked'; error?: string; attempted?: boolean; revision?: number;
   kind?: MutationKind; target?: MutationTarget; targetKey?: string; rejected?: boolean };
@@ -23,8 +23,8 @@ function validStored(item: QueuedTransaction) {
     Number.isFinite(item.createdAt) && item.createdAt > 0 && ['waiting', 'blocked'].includes(item.state) &&
     (item.attempted === undefined || typeof item.attempted === 'boolean') &&
     (item.revision === undefined || (Number.isSafeInteger(item.revision) && item.revision > 0)) &&
-    (item.kind === undefined || ['create', 'update', 'delete', 'income-create', 'income-delete'].includes(item.kind)) &&
-    (!['update', 'delete', 'income-delete'].includes(item.kind || '') || !!(item.target && typeof item.target.id === 'string' && normalizePending(item.target.expected))) &&
+    (item.kind === undefined || ['create', 'update', 'delete', 'income-create', 'income-update', 'income-delete'].includes(item.kind)) &&
+    (!['update', 'delete', 'income-update', 'income-delete'].includes(item.kind || '') || !!(item.target && typeof item.target.id === 'string' && normalizePending(item.target.expected))) &&
     (item.error === undefined || typeof item.error === 'string') && normalizePending(item.transaction) !== null;
 }
 
@@ -89,8 +89,27 @@ export function createOfflineQueue(storage: Storage, send: (item: QueuedTransact
     getSnapshot: () => snapshot, getServerSnapshot: () => serverSnapshot,
     subscribe: (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; },
     reload, sync,
+    async resolveConflict(id: string, fresh: PendingInput, expectedRevision: number | undefined) {
+      assertAppWritable();
+      const expected = normalizePending(fresh);
+      if (!expected) throw Error('Data server belum valid. Muat ulang perbandingan.');
+      const replacementId = crypto.randomUUID();
+      await storage.change(id, item => {
+        if (!item || item.state !== 'blocked' || item.rejected !== true || !item.target) throw Error('Konflik ini sudah berubah. Tutup dialog dan periksa history.');
+        if (item.revision !== expectedRevision) throw Error('Perubahan lokal sudah berganti di tab lain. Buka ulang perbandingan.');
+        // Replace atomically with a NEW delivery ID; an attempted payload is never rewritten.
+        return { ...item, id: replacementId, target: { ...item.target, expected }, createdAt: Date.now(),
+          revision: 1, attempted: false, rejected: false, state: 'waiting', error: undefined };
+      });
+      await reload();
+      if (running) addedDuringSync = true;
+      return replacementId;
+    },
     async discardRejected(id: string) {
       assertAppWritable();
+      const current = (await storage.list()).find(item => item.id === id);
+      if (!current || current.state !== 'blocked' || current.rejected !== true) throw Error('Pengiriman belum dipastikan ditolak server.');
+      await onDelivered(current);
       await storage.change(id, item => {
         if (!item || item.state !== 'blocked' || item.rejected !== true) throw Error('Pengiriman belum dipastikan ditolak server.');
         return null;
@@ -129,8 +148,8 @@ export function createOfflineQueue(storage: Storage, send: (item: QueuedTransact
       assertAppWritable();
       const transaction = normalizePending(input);
       if (!transaction) throw Error('Nominal, tanggal, atau keterangan tidak valid. Periksa form.');
-      if (['update', 'delete', 'income-delete'].includes(kind) && (!target || !normalizePending(target.expected))) throw Error('Data awal catatan tidak valid.');
-      const item: QueuedTransaction = { id: crypto.randomUUID(), transaction, kind, ...(target ? { target: { id: target.id, expected: normalizePending(target.expected)! }, targetKey: `${kind === 'income-delete' ? 'income' : 'transaction'}:${target.id}` } : {}), createdAt: Date.now(), state: 'waiting', attempted: false, revision: 1 };
+      if (['update', 'delete', 'income-update', 'income-delete'].includes(kind) && (!target || !normalizePending(target.expected))) throw Error('Data awal catatan tidak valid.');
+      const item: QueuedTransaction = { id: crypto.randomUUID(), transaction, kind, ...(target ? { target: { id: target.id, expected: normalizePending(target.expected)! }, targetKey: `${kind.startsWith('income') ? 'income' : 'transaction'}:${target.id}` } : {}), createdAt: Date.now(), state: 'waiting', attempted: false, revision: 1 };
       // Target mutations use a deterministic local key to prevent two offline proposals for one row.
       // Delivery UUID stays independent, and is never changed after an attempt.
       await storage.add(item);

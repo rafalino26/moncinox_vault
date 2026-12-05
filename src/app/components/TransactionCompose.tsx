@@ -16,9 +16,10 @@ interface ComposeProps {
   subtitle?: string;
   submitLabel?: string;
   income?: boolean;
+  incomeDetails?: boolean;
 }
 
-export default function TransactionCompose({ onClose, onSave, initial, title = 'Catat transaksi', subtitle = 'beli apa hari iniww', submitLabel = 'Simpan catatan', income = false }: ComposeProps) {
+export default function TransactionCompose({ onClose, onSave, initial, title = 'Catat transaksi', subtitle = 'beli apa hari iniww', submitLabel = 'Simpan catatan', income = false, incomeDetails = false }: ComposeProps) {
   const formId = useId();
   const [displayValue, setDisplayValue] = useState(initial ? new Intl.NumberFormat('id-ID').format(initial.jumlah) : '');
   const [realValue, setRealValue] = useState(initial ? String(initial.jumlah) : '');
@@ -101,8 +102,8 @@ export default function TransactionCompose({ onClose, onSave, initial, title = '
               </div>
             </fieldset>}
 
-            {!income && <fieldset className="compose-group" disabled={isSubmitting}>
-              <legend>Sumber saldo</legend>
+            {(!income || incomeDetails) && <fieldset className="compose-group" disabled={isSubmitting}>
+              <legend>{income ? 'Penerima pemasukan' : 'Sumber saldo'}</legend>
               <div className="compose-choices">
                 {([{ value: 'Saya', name: 'Puskasw', person: 'Rafa', avatar: '/rafa.png' },
                   { value: 'Pacar_Saya', name: 'Miskasw', person: 'Monik', avatar: '/monik.png' }] as const).map(person =>
@@ -118,7 +119,7 @@ export default function TransactionCompose({ onClose, onSave, initial, title = '
               <input id={`${formId}-note`} type="text" placeholder={tipe === 'tabungan' ? 'Misalnya, tabungan liburan...' : 'Misalnya, makan bareng atau kopi sore...'}
                 value={keterangan} onChange={event => setKeterangan(event.target.value)} disabled={isSubmitting} required={tipe !== 'tabungan'} maxLength={1000} />
             </label>}
-            {!income && <label className="compose-field" htmlFor={`${formId}-date`}><span><FiCalendar aria-hidden="true" />Tanggal catatan</span>
+            {(!income || incomeDetails) && <label className="compose-field" htmlFor={`${formId}-date`}><span><FiCalendar aria-hidden="true" />Tanggal catatan</span>
               <input id={`${formId}-date`} type="date" value={tanggal} onChange={event => setTanggal(event.target.value)} disabled={isSubmitting} required />
             </label>}
           </div>

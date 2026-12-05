@@ -12,7 +12,7 @@ function storage(initial = []) {
     put: async item => { items.set(item.id, structuredClone(item)); }, remove: async id => { items.delete(id); },
     change: async (id, update) => {
       const next = update(structuredClone(items.get(id)));
-      if (next === null) items.delete(id); else if (next !== undefined) items.set(id, structuredClone(next));
+      if (next === null) items.delete(id); else if (next !== undefined) { if (next.id !== id) items.delete(id); items.set(next.id, structuredClone(next)); }
       return structuredClone(next);
     } };
 }
@@ -31,6 +31,36 @@ test('offline enqueue commits locally before success, survives remount, and neve
   await reopened.reload(); assert.equal(reopened.getSnapshot().items[0].id, saved.id);
   await reopened.sync(); assert.equal(writes, 1); assert.equal(disk.items.size, 0);
   assert.ok(reopened.getSnapshot().lastSynced);
+});
+
+test('resolving conflict atomically replaces the rejected delivery with a new ID and latest expected snapshot', async () => {
+  const disk = storage(); let reject = true; const sent = [];
+  const queue = createOfflineQueue(disk, async item => { sent.push(structuredClone(item)); return reject ? { ok: false, retryable: false, rejected: true } : { ok: true }; }, async () => {}, () => true);
+  const original = await queue.enqueue({ ...input, jumlah: 50000 }, 'update', { id: 'server-target', expected: input });
+  await queue.sync();
+  const replacementId = await queue.resolveConflict(original.id, { ...input, jumlah: 30000 }, 1);
+  assert.notEqual(replacementId, original.id); assert.equal(disk.items.has(original.id), false);
+  assert.equal(disk.items.size, 1);
+  const replacement = disk.items.get(replacementId);
+  assert.equal(replacement.transaction.jumlah, 50000); assert.equal(replacement.target.expected.jumlah, 30000);
+  assert.equal(replacement.targetKey, 'transaction:server-target'); assert.equal(replacement.attempted, false);
+  await assert.rejects(queue.resolveConflict(original.id, input, 1), /sudah berubah/);
+  reject = false; await queue.sync(); assert.equal(disk.items.size, 0);
+  assert.equal(sent[1].id, replacementId);
+});
+
+test('failed replacement leaves the rejected proposal intact and ambiguous attempts cannot be rebased', async () => {
+  const disk = storage();
+  const queue = createOfflineQueue(disk, async () => ({ ok: false, retryable: true }), async () => {}, () => true);
+  const item = await queue.enqueue(input, 'income-update', { id: 'income-target', expected: input });
+  await queue.sync();
+  await assert.rejects(queue.resolveConflict(item.id, input, 1), /sudah berubah/);
+  disk.items.set(item.id, { ...disk.items.get(item.id), state: 'blocked', rejected: true });
+  const originalChange = disk.change;
+  disk.change = async (id, transform) => { transform(structuredClone(disk.items.get(id))); throw Error('Quota exceeded before commit'); };
+  await assert.rejects(queue.resolveConflict(item.id, input, 1), /Quota exceeded/);
+  assert.equal(disk.items.has(item.id), true); assert.equal(disk.items.size, 1);
+  disk.change = originalChange;
 });
 
 test('quota failures and invalid data leave the form unsaved instead of showing false success', async () => {

@@ -23,7 +23,8 @@ export function mergeIncomeHistory(committed: Pemasukan[], queued: QueuedTransac
   const pending = new Map(queued.filter(item => item.kind?.startsWith('income')).map(item => [item.target?.id || item.id, item]));
   const rows: HistoryIncome[] = committed.map(row => {
     const item = pending.get(row.id); pending.delete(row.id);
-    return item ? { ...row, ...fields(item, !!item.target && item.attempted === false) } : row;
+    return item ? { ...row, ...(item.kind === 'income-update' ? { jumlah: item.transaction.jumlah, sumber: item.transaction.sumber, createdAt: new Date(item.transaction.tanggal) } : {}),
+      ...fields(item, !!item.target && item.attempted === false) } : row;
   });
   for (const [id, item] of pending) rows.push({ id, jumlah: item.transaction.jumlah, sumber: item.transaction.sumber,
     createdAt: new Date(item.transaction.tanggal), ...fields(item, item.attempted === false) });
@@ -32,6 +33,6 @@ export function mergeIncomeHistory(committed: Pemasukan[], queued: QueuedTransac
 export function syncLabel(row: SyncFields) {
   if (row.syncState === 'blocked') return 'Perlu diperiksa';
   if (row.syncKind === 'delete' || row.syncKind === 'income-delete') return 'Menunggu penghapusan';
-  if (row.syncKind === 'update') return 'Perubahan belum tersinkron';
+  if (row.syncKind === 'update' || row.syncKind === 'income-update') return 'Perubahan belum tersinkron';
   return 'Belum tersinkron';
 }

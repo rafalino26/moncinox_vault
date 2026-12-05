@@ -29,6 +29,7 @@ function server() {
         pemasukan: {
           create: async ({ data }) => { draft.income.set(data.id, data); return data; },
           findUnique: async ({ where }) => draft.income.get(where.id),
+          update: async ({ where, data }) => { const next = { ...draft.income.get(where.id), ...data }; draft.income.set(where.id, next); return next; },
           delete: async ({ where }) => { const row = draft.income.get(where.id); draft.income.delete(where.id); return row; },
         },
         wallet: { update: async ({ data, where }) => { const delta = data.balance.increment || -(data.balance.decrement || 0); draft.wallets[where.person] += delta; draft.balance = draft.wallets.Saya; return { balance: draft.wallets[where.person] }; } },
@@ -47,6 +48,42 @@ test('same ID submitted concurrently creates one record and deducts wallet once'
   assert.equal(results.filter(result => result.status === 201).length, 1);
   assert.equal(results.filter(result => result.duplicate).length, 2);
   assert.equal(app.state().balance, 75000); assert.equal(app.state().transactions.size, 1); assert.equal(app.state().receipts.size, 1);
+});
+
+test('income edit transfers the correct net balance, preserves retry safety and rejects stale snapshots', async () => {
+  const app = server(); const original = { ...payload(), kind: 'income-create' }; await app.deliver(original);
+  const edit = { id: randomUUID(), kind: 'income-update', transaction: { ...original.transaction, sumber: 'Pacar_Saya', jumlah: 40000, tanggal: '2026-12-05' }, target: { id: original.id, expected: original.transaction } };
+  assert.equal((await app.deliver(edit)).status, 201);
+  assert.equal(app.state().wallets.Saya, 100000); assert.equal(app.state().wallets.Pacar_Saya, 140000);
+  assert.equal((await app.deliver(edit)).status, 200); assert.equal(app.state().wallets.Pacar_Saya, 140000);
+  const conflict = await app.deliver({ ...edit, id: randomUUID() });
+  assert.equal(conflict.status, 409); assert.equal(conflict.code, 'CONFLICT');
+  assert.equal(app.state().wallets.Pacar_Saya, 140000);
+  assert.equal(app.state().income.get(original.id).createdAt.toISOString(), '2026-12-05T00:00:00.000Z');
+});
+
+test('reapplying a proposal to a newly fetched snapshot remains conflict checked and replay safe', async () => {
+  const app = server(); const original = payload(); await app.deliver(original);
+  const desired = { ...original.transaction, jumlah: 50000 };
+  const partner = { id: randomUUID(), kind: 'update', transaction: { ...original.transaction, jumlah: 30000 }, target: { id: original.id, expected: original.transaction } };
+  await app.deliver(partner);
+  const rejected = { id: randomUUID(), kind: 'update', transaction: desired, target: { id: original.id, expected: original.transaction } };
+  assert.equal((await app.deliver(rejected)).status, 409);
+  const rebased = { ...rejected, id: randomUUID(), target: { id: original.id, expected: partner.transaction } };
+  assert.equal((await app.deliver(rebased)).status, 201); assert.equal(app.state().balance, 50000);
+  assert.equal((await app.deliver(rebased)).status, 200); assert.equal(app.state().balance, 50000);
+  const obsolete = { ...rebased, id: randomUUID() };
+  assert.equal((await app.deliver(obsolete)).status, 409);
+});
+
+test('a rejected delivery can never apply on a late retry even if the server fields later return to their original values', async () => {
+  const app = server(); const original = payload(); await app.deliver(original);
+  app.state().transactions.get(original.id).keterangan = 'Partner changed it';
+  const rejected = { id: randomUUID(), kind: 'update', transaction: { ...original.transaction, jumlah: 50000 }, target: { id: original.id, expected: original.transaction } };
+  assert.equal((await app.deliver(rejected)).status, 409);
+  app.state().transactions.get(original.id).keterangan = original.transaction.keterangan;
+  assert.equal((await app.deliver(rejected)).status, 409);
+  assert.equal(app.state().balance, 75000); assert.equal(app.state().transactions.get(original.id).jumlah, 25000);
 });
 
 test('receipt survives deletion and replay never resurrects a removed transaction', async () => {
@@ -109,7 +146,7 @@ test('income creation/deletion are atomic, replay-safe, and cannot delete a chan
   assert.equal((await app.deliver(create)).status, 201); assert.equal(app.state().balance, 125000);
   assert.equal((await app.deliver(create)).status, 200); assert.equal(app.state().balance, 125000);
   const remove = { ...payload(), kind: 'income-delete', target: { id: create.id, expected: create.transaction } };
-  assert.equal((await app.deliver({ ...remove, target: { ...remove.target, expected: { ...create.transaction, jumlah: 1 } } })).status, 409);
+  assert.equal((await app.deliver({ ...remove, id: randomUUID(), target: { ...remove.target, expected: { ...create.transaction, jumlah: 1 } } })).status, 409);
   assert.equal(app.state().balance, 125000);
   assert.equal((await app.deliver(remove)).status, 201); assert.equal(app.state().balance, 100000);
   assert.equal((await app.deliver(remove)).status, 200); assert.equal(app.state().balance, 100000);

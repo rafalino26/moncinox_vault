@@ -55,7 +55,10 @@ export const queueStorage = {
           try {
             result = update(request.result);
             if (result === null) store.delete(id);
-            else if (result !== undefined) store.put(result);
+            else if (result !== undefined) {
+              if (result.id !== id) store.delete(id);
+              store.put(result);
+            }
           } catch (error) { failure = error; tx.abort(); }
         };
         return request;

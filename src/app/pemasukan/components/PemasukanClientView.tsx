@@ -4,12 +4,13 @@ import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import type { Pemasukan } from '@prisma/client';
-import { FiArrowDownLeft, FiClock, FiBarChart2, FiList, FiPlus, FiTrash2 } from 'react-icons/fi';
+import { FiArrowDownLeft, FiClock, FiBarChart2, FiEdit2, FiList, FiPlus, FiTrash2 } from 'react-icons/fi';
 import { useIncomeData, useOfflineTransactions, useIncomeHistory, HistoryQueueError } from '@/app/components/WalletContext';
 import { incomeInput, syncLabel } from '@/app/lib/transaction-history';
 import QueuedTransactionActions from '@/app/components/QueuedTransactionActions';
 import ConfirmationModal from '@/app/components/ConfirmationModal';
 import AddUangSakuModal from '@/app/components/AddUangSakuModal';
+import EditTransactionModal from '@/app/components/EditTransactionModal';
 import DataStatus from '@/app/components/DataStatus';
 import LedgerHero from '@/app/components/ledger/LedgerHero';
 import LedgerFilters, { useLedgerQuery } from '@/app/components/ledger/LedgerFilters';
@@ -32,6 +33,7 @@ export default function PemasukanClientView() {
   const [visibleCount, setVisibleCount] = useState(50);
   const [mutationError, setMutationError] = useState<string | null>(null);
   const [itemToDelete, setItemToDelete] = useState<Pemasukan | null>(null);
+  const [itemToEdit, setItemToEdit] = useState<Pemasukan | null>(null);
   const [selectedPerson, setSelectedPerson] = useState<'Saya' | 'Pacar_Saya'>('Saya');
   const [addPerson, setAddPerson] = useState<'Saya' | 'Pacar_Saya' | null>(null);
   const filterKey = JSON.stringify(filters);
@@ -70,13 +72,14 @@ export default function PemasukanClientView() {
         <div className="ledger-section-heading"><h2>Riwayat pemasukan</h2><span>{historyRows.length} catatan</span></div>
         {historyRows.length ? <ul className="ledger-rows">{historyRows.slice(0, visibleCount).map(item => <li key={item.id} className={`ledger-row${item.syncState ? ' history-pending' : ''}`}>
           <div className="ledger-row-main"><span className="ledger-row-icon" aria-hidden="true">{item.syncState ? <FiClock /> : <FiArrowDownLeft />}</span><div className="ledger-row-description"><h3>Uang saku {personName(item.sumber)}</h3><p>{calendarDateLabel(calendarDateKey(item.createdAt))}</p></div><strong className="ledger-amount">+{rupiah(item.jumlah)}</strong></div>
-          <div className="ledger-row-footer"><span className="ledger-tag">{item.syncState ? syncLabel(item) : 'Pemasukan'}</span>{item.syncState ? <QueuedTransactionActions transaction={{ ...item, tipe: 'pengeluaran', tanggal: item.createdAt, keterangan: 'Uang saku' }} /> : <div className="ledger-row-actions"><button type="button" aria-label={`Hapus pemasukan ${personName(item.sumber)} ${rupiah(item.jumlah)}`} onClick={() => setItemToDelete(item)}><FiTrash2 aria-hidden="true" />Hapus</button></div>}</div>
+          <div className="ledger-row-footer"><span className="ledger-tag">{item.syncState ? syncLabel(item) : 'Pemasukan'}</span>{item.syncState ? <QueuedTransactionActions transaction={{ ...item, tipe: 'pengeluaran', tanggal: item.createdAt, keterangan: 'Uang saku' }} /> : <div className="ledger-row-actions"><button type="button" aria-label={`Edit pemasukan ${personName(item.sumber)} ${rupiah(item.jumlah)}`} onClick={() => setItemToEdit(item)}><FiEdit2 aria-hidden="true" />Edit</button><button type="button" aria-label={`Hapus pemasukan ${personName(item.sumber)} ${rupiah(item.jumlah)}`} onClick={() => setItemToDelete(item)}><FiTrash2 aria-hidden="true" />Hapus</button></div>}</div>
           {item.syncState === 'blocked' && item.syncError && <p className="history-sync-error">{item.syncError}</p>}
         </li>)}</ul> : <p className="ledger-empty">Belum ada pemasukan untuk filter ini. Coba periode lain atau tambah uang saku baru.</p>}
         {historyRows.length > visibleCount && <button type="button" className="ledger-load-more" onClick={() => setVisibleCount(value => value + 50)}>Lihat lebih banyak · {visibleCount} dari {historyRows.length}</button>}
       </>)}
     </section>
     {addPerson && <AddUangSakuModal person={addPerson} personName={personName(addPerson)} onClose={() => setAddPerson(null)} />}
+    {itemToEdit && <EditTransactionModal income transaction={{ ...itemToEdit, tipe: 'pengeluaran', tanggal: itemToEdit.createdAt, keterangan: 'Uang saku' }} onClose={() => setItemToEdit(null)} onSuccess={() => setItemToEdit(null)} />}
     {itemToDelete && <ConfirmationModal allowOffline tone="violet" title="Hapus pemasukan?" message={`Hapus uang saku ${personName(itemToDelete.sumber)} sebesar ${rupiah(itemToDelete.jumlah)}?`} onConfirm={handleDelete} onCancel={() => setItemToDelete(null)} />}
   </div>;
 }
