@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import { SantaSleigh, ChristmasSnow } from './ChristmasDecor';
+import { useTheme } from './ThemeProvider';
 
 export default function ChristmasScene() {
+  const { preference } = useTheme();
   const [paused, setPaused] = useState(false);
   const [saveData, setSaveData] = useState(false);
 
@@ -21,7 +23,7 @@ export default function ChristmasScene() {
   }, []);
 
   return <div className="christmas-scene" aria-hidden="true" data-paused={paused} data-save-data={saveData}>
-    <ChristmasSnow />
+    <ChristmasSnow intensity={preference.decorations} />
     <div className="christmas-sleigh christmas-sleigh-out"><SantaSleigh /></div>
     <div className="christmas-sleigh christmas-sleigh-back"><SantaSleigh /></div>
   </div>;

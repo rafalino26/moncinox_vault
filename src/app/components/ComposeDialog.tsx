@@ -5,10 +5,12 @@ import Image from './FestiveImage';
 import { ChristmasSnow, ChristmasTrim } from './ChristmasDecor';
 import { FiX } from 'react-icons/fi';
 import { useSwipeDismiss } from '../lib/use-swipe-dismiss';
+import { useTheme } from './ThemeProvider';
 
 export default function ComposeDialog({ title, subtitle, busy, onClose, children }: {
   title: string; subtitle: string; busy: boolean; onClose: () => void; children: ReactNode;
 }) {
+  const { preference } = useTheme();
   const panel = useRef<HTMLDivElement>(null);
   const locked = useRef(busy); locked.current = busy;
   const id = useId();
@@ -36,7 +38,7 @@ export default function ComposeDialog({ title, subtitle, busy, onClose, children
           else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
         }
       }}>
-      <ChristmasSnow local />
+      <ChristmasSnow local intensity={preference.decorations} />
       <header className="compose-header" {...swipe}>
         <ChristmasTrim />
         <div className="compose-handle" aria-hidden="true" />

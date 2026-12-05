@@ -18,6 +18,29 @@ function storage(initial = []) {
 }
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
+test('success metadata appears only after confirmation, committed refresh and durable acknowledgement', async () => {
+  const disk = storage(); let online = false; let outcome = 'reject'; let refresh = false; let ack = false;
+  const remove = disk.remove;
+  disk.remove = async id => { if (!ack) throw Error('Acknowledgement failed'); await remove(id); };
+  const queue = createOfflineQueue(disk, async () => outcome === 'reject' ? { ok: false, retryable: false, rejected: true } : { ok: true }, async () => { if (!refresh) throw Error('Refresh failed'); }, () => online);
+  const item = await queue.enqueue({ ...input, tipe: 'tabungan' });
+  await queue.sync(); assert.equal(queue.getSnapshot().lastDelivery, null);
+  online = true; refresh = true; await queue.sync(); assert.equal(queue.getSnapshot().lastDelivery, null);
+  outcome = 'success'; refresh = false; await queue.retryBlocked(item.id); assert.equal(queue.getSnapshot().lastDelivery, null);
+  refresh = true; await queue.sync(); assert.equal(queue.getSnapshot().lastDelivery, null);
+  ack = true; await queue.sync();
+  assert.deepEqual(queue.getSnapshot().lastDelivery, { id: item.id, kind: 'create', tipe: 'tabungan', count: 1 });
+  assert.equal(disk.items.size, 0);
+});
+
+test('confirmed batches carry their real count and an empty sync never emits a second success', async () => {
+  const queue = createOfflineQueue(storage(), async () => ({ ok: true }), async () => {}, () => true);
+  await queue.enqueue(input); const last = await queue.enqueue(input, 'income-create');
+  await queue.sync(); const delivery = queue.getSnapshot().lastDelivery;
+  assert.deepEqual(delivery, { id: last.id, kind: 'income-create', tipe: 'pengeluaran', count: 2 });
+  await queue.sync(); assert.equal(queue.getSnapshot().lastDelivery, delivery);
+});
+
 test('offline enqueue commits locally before success, survives remount, and never calls the network offline', async () => {
   const disk = storage();
   let writes = 0;

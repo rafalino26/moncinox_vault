@@ -1,13 +1,15 @@
 export type Theme = 'christmas' | 'lilac';
 export type ColorMode = 'light' | 'dark' | 'system';
-export type ThemePreference = { theme: Theme; mode: ColorMode };
+export type DecorationIntensity = 'calm' | 'normal' | 'lively';
+export type ThemePreference = { theme: Theme; mode: ColorMode; decorations: DecorationIntensity };
 export const themeStorageKey = 'moncinox:appearance:v1';
-export const defaultTheme: ThemePreference = { theme: 'christmas', mode: 'light' };
+export const defaultTheme: ThemePreference = { theme: 'christmas', mode: 'light', decorations: 'normal' };
 
 export function parseTheme(value: unknown): ThemePreference {
   const input = value && typeof value === 'object' ? value as Record<string, unknown> : {};
   return { theme: input.theme === 'lilac' ? 'lilac' : 'christmas',
-    mode: input.mode === 'dark' || input.mode === 'system' ? input.mode : 'light' };
+    mode: input.mode === 'dark' || input.mode === 'system' ? input.mode : 'light',
+    decorations: input.decorations === 'calm' || input.decorations === 'lively' ? input.decorations : 'normal' };
 }
 
 export function readTheme(): ThemePreference {
@@ -28,6 +30,7 @@ export function applyTheme(preference: ThemePreference, systemDark: boolean): 'l
   const mode = resolveColorMode(preference.mode, systemDark);
   document.documentElement.dataset.theme = preference.theme;
   document.documentElement.dataset.colorMode = mode;
+  document.documentElement.dataset.decorations = preference.decorations;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', mode === 'dark' ? '#20152f' : '#f5efff');
   return mode;
 }
@@ -41,6 +44,7 @@ export function initializeTheme() {
     const dark = input?.mode === 'dark' || (input?.mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.dataset.theme = theme;
     document.documentElement.dataset.colorMode = dark ? 'dark' : 'light';
+    document.documentElement.dataset.decorations = input?.decorations === 'calm' || input?.decorations === 'lively' ? input.decorations : 'normal';
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#20152f' : '#f5efff');
   } catch { /* The server defaults remain usable when storage is blocked or malformed. */ }
 }

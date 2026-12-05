@@ -2,13 +2,15 @@
 
 import Image from './FestiveImage';
 import { useEffect, useRef } from 'react';
+import { useTheme } from './ThemeProvider';
 
 export default function StitchHanging() {
+  const { preference } = useTheme();
   const pendant = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const element = pendant.current;
-    if (!element) return;
+    if (!element || preference.decorations === 'calm') return;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0;
     let previousTime = 0;
@@ -66,7 +68,7 @@ export default function StitchHanging() {
       motion.removeEventListener('change', reset);
       document.removeEventListener('visibilitychange', reset);
     };
-  }, []);
+  }, [preference.decorations]);
 
   return <span className="stitch-hanging-anchor" aria-hidden="true">
     <span ref={pendant} className="stitch-hanging-pendant">

@@ -1,9 +1,11 @@
 import type { CSSProperties } from 'react';
+import type { DecorationIntensity } from '../lib/theme';
 
 /** Small, local SVG decorations: no image downloads or animation runtime. */
-export function ChristmasSnow({ local = false }: { local?: boolean }) {
+export function ChristmasSnow({ local = false, intensity = 'normal' }: { local?: boolean; intensity?: DecorationIntensity }) {
+  const counts = local ? { calm: 4, normal: 12, lively: 20 } : { calm: 18, normal: 56, lively: 80 };
   return <div className={local ? 'christmas-modal-snow' : 'christmas-snow'} aria-hidden="true">
-    {Array.from({ length: local ? 12 : 56 }, (_, index) => <span key={index} className="christmas-flake" style={{
+    {Array.from({ length: counts[intensity] }, (_, index) => <span key={index} className="christmas-flake" style={{
       '--snow-x': `${(index * 37 + 7) % 100}%`,
       '--snow-size': `${2 + index % 4}px`,
       '--snow-duration': `${10 + index % 9}s`,

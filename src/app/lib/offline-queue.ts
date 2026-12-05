@@ -3,6 +3,7 @@ import { assertAppWritable } from './app-update-gate';
 
 export type PendingInput = { jumlah: number; sumber: 'Saya' | 'Pacar_Saya'; tipe: 'pengeluaran' | 'tabungan'; tanggal: string; keterangan: string };
 export type MutationKind = 'create' | 'update' | 'delete' | 'income-create' | 'income-update' | 'income-delete';
+export type ConfirmedDelivery = { id: string; kind: MutationKind; tipe: PendingInput['tipe']; count: number };
 export type MutationTarget = { id: string; expected: PendingInput };
 export type QueuedTransaction = { id: string; transaction: PendingInput; createdAt: number; state: 'waiting' | 'blocked'; error?: string; attempted?: boolean; revision?: number;
   kind?: MutationKind; target?: MutationTarget; targetKey?: string; rejected?: boolean };
@@ -29,7 +30,7 @@ function validStored(item: QueuedTransaction) {
 }
 
 export function createOfflineQueue(storage: Storage, send: (item: QueuedTransaction) => Promise<Delivery>, onDelivered: (item: QueuedTransaction) => Promise<unknown>, online: () => boolean) {
-  let snapshot = { items: [] as QueuedTransaction[], syncing: false, error: null as string | null, lastSynced: null as number | null };
+  let snapshot = { items: [] as QueuedTransaction[], syncing: false, error: null as string | null, lastSynced: null as number | null, lastDelivery: null as ConfirmedDelivery | null };
   const serverSnapshot = snapshot;
   const listeners = new Set<() => void>();
   let running: Promise<void> | undefined;
@@ -50,6 +51,8 @@ export function createOfflineQueue(storage: Storage, send: (item: QueuedTransact
       if (!online() || snapshot.error) return;
       publish({ syncing: true });
       let delivered = false;
+      let deliveredCount = 0;
+      let lastDelivery: ConfirmedDelivery | null = null;
       try {
         // Snapshot the batch; anything added during sync is picked up on the next pass.
         for (const candidate of snapshot.items) {
@@ -67,6 +70,7 @@ export function createOfflineQueue(storage: Storage, send: (item: QueuedTransact
             await onDelivered(item);
             await storage.remove(item.id);
             delivered = true;
+            lastDelivery = { id: item.id, kind: item.kind || 'create', tipe: item.transaction.tipe, count: ++deliveredCount };
           } else {
             await storage.put({ ...item, state: result.retryable ? 'waiting' : 'blocked', rejected: result.rejected === true, error: result.error || 'Pengiriman belum berhasil.' });
             if (result.rejected) await onDelivered(item); // Refresh external changes without discarding the rejected local proposal.
@@ -77,7 +81,7 @@ export function createOfflineQueue(storage: Storage, send: (item: QueuedTransact
       finally {
         const error = snapshot.error;
         await reload();
-        publish({ syncing: false, error: error || snapshot.error, ...(delivered ? { lastSynced: Date.now() } : {}) });
+        publish({ syncing: false, error: error || snapshot.error, ...(delivered ? { lastSynced: Date.now(), lastDelivery } : {}) });
       }
     })().finally(() => {
       running = undefined;

@@ -1,0 +1,76 @@
+.theme-intensity-hint { margin-top: 9px; font-size: 10px; line-height: 1.6; color: var(--night-faint, #9e84af); }
+
+/* Calm keeps all actions available while making ambient decorations mostly still. */
+html[data-decorations="calm"] :is(.christmas-lights, .christmas-bauble, .christmas-bell, .christmas-santa-wave, .christmas-present-bob) { animation: none; }
+html[data-decorations="calm"] .stitch-activity:not([data-playing="true"]) * { animation: none; }
+html[data-decorations="calm"] .stitch-activity :is(.activity-swing, .activity-steam) { animation: none; }
+html[data-decorations="calm"] .activity-steam { opacity: .4; }
+html[data-decorations="lively"] .stitch-activity:not([data-playing="true"]) :is(.activity-character, .activity-shopping-bag, .activity-small-bag, .activity-receipt) { animation-duration: 6s; }
+html[data-decorations="lively"] .activity-swing { animation-duration: 6.5s; }
+html[data-decorations="lively"] .christmas-lights { animation-duration: 3s; }
+
+/* Every sleigh still crosses in three seconds. Only the quiet gap changes. */
+html[data-decorations="calm"] .christmas-sleigh { animation-name: christmas-out-calm; animation-duration: 48s; animation-delay: 4s; }
+html[data-decorations="calm"] .christmas-sleigh-back { animation-name: christmas-back-calm; animation-delay: 28s; }
+html[data-decorations="lively"] .christmas-sleigh { animation-name: christmas-out-lively; animation-duration: 16s; animation-delay: 1s; }
+html[data-decorations="lively"] .christmas-sleigh-back { animation-name: christmas-back-lively; animation-delay: 9s; }
+
+.stitch-notice .stitch-success-scene { position: relative; display: block; flex: 0 0 82px; width: 82px; height: 76px; margin: 0; }
+.stitch-success-scene .success-stitch { position: absolute; left: 0; top: 1px; width: 60px; height: 73px; margin: 0; animation: success-stitch-bob 950ms ease-out both; }
+.success-prop { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.success-star { transform-origin: 44px 23px; animation: success-star-drop 1100ms 180ms ease-in-out both; }
+.success-note-check { stroke-dasharray: 40; animation: success-note-check 650ms 180ms ease-out both; }
+.success-gift-lid { transform-box: fill-box; transform-origin: 15% 100%; animation: success-gift-open 1300ms ease-in-out both; }
+.success-heart { animation: success-heart 1300ms ease-out both; }
+.success-pencil { animation: success-pencil 950ms ease-in-out both; }
+.success-paper { animation: success-paper-away 900ms ease-in-out both; }
+@keyframes success-stitch-bob { 0%, 100% { transform: translateY(0) rotate(0); } 35% { transform: translateY(-4px) rotate(-4deg); } 65% { transform: translateY(0) rotate(3deg); } }
+@keyframes success-star-drop { 0% { transform: translate(0, 0) scale(.8); opacity: 0; } 25% { transform: translate(8px, -4px) scale(1); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(26px, 42px) scale(.45); opacity: 0; } }
+@keyframes success-note-check { from { stroke-dashoffset: 40; } to { stroke-dashoffset: 0; } }
+@keyframes success-gift-open { 0%, 100% { transform: translateY(0) rotate(0); } 30%, 65% { transform: translateY(-6px) rotate(-10deg); } }
+@keyframes success-heart { 0% { opacity: 0; transform: translateY(20px); } 35%, 65% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-5px); } }
+@keyframes success-pencil { 0%, 100% { transform: translate(0, 0); } 35% { transform: translate(4px, -7px); } 65% { transform: translate(-3px, 4px); } }
+@keyframes success-paper-away { 0%, 20% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(15px); opacity: 0; } }
+
+html[data-decorations="calm"] :is(.stitch-notice, .stitch-success-scene *, .stitch-success-check path) { animation: none; }
+html[data-decorations="calm"] .success-star { transform: translate(26px, 42px) scale(.45); }
+html[data-decorations="calm"] .stitch-success-check path { stroke-dashoffset: 0; }
+body:has(.christmas-scene[data-paused="true"]) .stitch-success-scene *,
+body:has(.christmas-scene[data-save-data="true"]) .stitch-success-scene * { animation-play-state: paused; }
+
+@media (max-width: 640px) {
+  html[data-decorations="calm"] .christmas-scene .christmas-flake:nth-child(n + 13) { display: none; }
+  html[data-decorations="lively"] .christmas-scene .christmas-flake:nth-child(-n + 52) { display: block; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stitch-success-scene *, .stitch-notice .stitch-success-scene * { animation: none; }
+  .success-star { transform: translate(26px, 42px) scale(.45); }
+}
+
+@keyframes christmas-out-calm {
+  0% { opacity: 1; transform: translate3d(calc(100vw + 32px), 0, 0) rotate(-3deg); }
+  3% { opacity: 1; transform: translate3d(calc(50vw - 50%), -18px, 0); }
+  6.25% { opacity: 1; transform: translate3d(calc(-100% - 32px), 0, 0) rotate(3deg); }
+  6.26%, 100% { opacity: 0; transform: translate3d(calc(-100% - 32px), 0, 0); }
+}
+
+@keyframes christmas-back-calm {
+  0% { opacity: 1; transform: translate3d(calc(-100% - 32px), 0, 0) rotate(3deg); }
+  3% { opacity: 1; transform: translate3d(calc(50vw - 50%), -18px, 0); }
+  6.25% { opacity: 1; transform: translate3d(calc(100vw + 32px), 0, 0) rotate(-3deg); }
+  6.26%, 100% { opacity: 0; transform: translate3d(calc(100vw + 32px), 0, 0); }
+}
+
+@keyframes christmas-out-lively {
+  0% { opacity: 1; transform: translate3d(calc(100vw + 32px), 0, 0) rotate(-3deg); }
+  9% { opacity: 1; transform: translate3d(calc(50vw - 50%), -18px, 0); }
+  18.75% { opacity: 1; transform: translate3d(calc(-100% - 32px), 0, 0) rotate(3deg); }
+  18.76%, 100% { opacity: 0; transform: translate3d(calc(-100% - 32px), 0, 0); }
+}
+
+@keyframes christmas-back-lively {
+  0% { opacity: 1; transform: translate3d(calc(-100% - 32px), 0, 0) rotate(3deg); }
+  9% { opacity: 1; transform: translate3d(calc(50vw - 50%), -18px, 0); }
+  18.75% { opacity: 1; transform: translate3d(calc(100vw + 32px), 0, 0) rotate(-3deg); }
+  18.76%, 100% { opacity: 0; transform: translate3d(calc(100vw + 32px), 0, 0); }
+}

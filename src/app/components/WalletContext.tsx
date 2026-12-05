@@ -11,6 +11,7 @@ import { queueStorage } from '../lib/offline-queue-storage';
 import { mergeTransactionHistory, mergeIncomeHistory } from '../lib/transaction-history';
 import { usePathname } from 'next/navigation';
 import { isAppUpdating } from '../lib/app-update-gate';
+import { deliveryFeedback } from '../lib/success-feedback';
 
 export type { WalletsState } from '../lib/wallet-state';
 
@@ -52,7 +53,12 @@ function QueueFeedback() {
   const queue = useOfflineTransactions();
   const status = useSyncExternalStore(queue.subscribe, queue.getSnapshot, queue.getServerSnapshot);
   const celebrate = useStitchFeedback();
-  useEffect(() => { if (status.lastSynced) celebrate('Catatan sudah tersinkron!'); }, [status.lastSynced, celebrate]);
+  useEffect(() => {
+    if (status.lastDelivery) {
+      const feedback = deliveryFeedback(status.lastDelivery);
+      celebrate(feedback.message, feedback.kind);
+    }
+  }, [status.lastDelivery, celebrate]);
   return null;
 }
 
@@ -166,7 +172,7 @@ export function useWallet() {
     addSavedTransaction: (transaction: Transaction, wallet: Wallet) => {
       updateSavedWallet(wallet);
       store.transactions.mutate(previous => prependSavedTransaction(previous, transaction));
-      celebrate('Catatan tersimpan!');
+      celebrate('Catatan tersimpan!', transaction.tipe === 'tabungan' ? 'savings' : 'expense');
     },
     removeSavedTransaction: (id: string, wallet: Wallet) => {
       updateSavedWallet(wallet);
@@ -176,12 +182,12 @@ export function useWallet() {
       wallets.forEach(updateSavedWallet);
       store.transactions.mutate(previous => prependSavedTransaction(previous, transaction)
         .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()));
-      celebrate('Catatan diperbarui!');
+      celebrate('Catatan diperbarui!', 'edit');
     },
     addSavedIncome: (income: Pemasukan, wallet: Wallet) => {
       updateSavedWallet(wallet);
       store.income.mutate(previous => [income, ...previous.filter(item => item.id !== income.id)]);
-      celebrate('Uang saku sudah masuk!');
+      celebrate('Uang saku sudah masuk!', 'income');
     },
     removeSavedIncome: (id: string, wallet: Wallet) => {
       updateSavedWallet(wallet);

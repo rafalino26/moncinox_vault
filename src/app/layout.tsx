@@ -28,7 +28,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" data-theme="christmas" data-color-mode="light" suppressHydrationWarning>
+    <html lang="id" data-theme="christmas" data-color-mode="light" data-decorations="normal" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeBootstrap }} /></head>
       <body className={`${inter.className} app-body min-h-screen overflow-x-hidden antialiased`}>
         <ThemeProvider>
