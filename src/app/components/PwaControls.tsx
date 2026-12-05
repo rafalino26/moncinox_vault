@@ -58,7 +58,7 @@ export default function PwaControls() {
   };
 
   return <>
-    {ready && !installed && <button type="button" className="pwa-install-button" onClick={install} disabled={installing}>
+    {ready && !installed && <button type="button" className="pwa-install-button" aria-label="Pasang app" onClick={install} disabled={installing}>
       <FiDownload aria-hidden="true" /><span>{installing ? 'Memasang…' : 'Pasang app'}</span>
     </button>}
     <dialog ref={dialog} className="pwa-install-dialog" aria-labelledby="pwa-install-title" onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>

@@ -2,6 +2,16 @@ import Image, { type ImageProps } from 'next/image';
 import type { CSSProperties } from 'react';
 import { SantaHat } from './ChristmasDecor';
 
+const nailongAssets: Record<string, string> = {
+  'stitchblue.png': '/nailong/sticker-berdiri.webp',
+  'stitchblue2.png': '/nailong/sticker-semangat.webp',
+  'stitchblue3.png': '/nailong/sticker-berdiri.webp',
+  'stitchpink.png': '/nailong/sticker-bunga.webp',
+  'stitchpink1.png': '/nailong/sticker-bunga.webp',
+  'stitchbareng.png': '/nailong/sticker-hati.webp',
+  'stitchbareng3.png': '/nailong/sticker-hati.webp',
+};
+
 // Coordinates follow each original PNG, so hats stay aligned despite transparent padding.
 const hats: Record<string, { box: [number, number]; caps: [number, number, number, number?][] }> = {
   'stitchblue.png': { box: [216, 233], caps: [[71, 27, 66, -8]] },
@@ -20,7 +30,8 @@ export default function FestiveImage({ className = '', style, ...props }: ImageP
   return <span className={`festive-sticker ${className}`} style={{
     '--sticker-width': `${props.width}px`, '--sticker-height': `${props.height}px`, ...style,
   } as CSSProperties}>
-    <Image {...props} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+    <Image {...props} className="stitch-character-image" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+    <Image {...props} src={className.includes('activity-cozy-image') ? '/nailong/sticker-headphone.webp' : nailongAssets[String(props.src).split('/').pop()!]} alt={props.alt ? 'Nailong' : ''} loading="eager" unoptimized className="nailong-character-image" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
     <svg className="festive-sticker-hats" viewBox={`0 0 ${asset.box.join(' ')}`} aria-hidden="true" focusable="false">
       {asset.caps.map(([x, y, width, angle = 0], index) => <g key={index} transform={`translate(${x} ${y}) rotate(${angle} ${width / 2} ${width * .7}) scale(${width / 100})`}><SantaHat /></g>)}
     </svg>

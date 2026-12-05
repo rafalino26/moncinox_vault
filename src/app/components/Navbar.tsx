@@ -4,6 +4,7 @@ import Link from './OfflineLink';
 import { usePathname } from 'next/navigation';
 import Image from './FestiveImage';
 import PwaControls from './PwaControls';
+import CharacterSwitch from './CharacterSwitch';
 import ThemePicker from './ThemePicker';
 
 const navItems = [
@@ -30,7 +31,7 @@ export default function Navbar() {
               priority
               className="brand-logo object-contain"
             />
-            <div className="flex items-center">
+            <div className="navbar-companion flex items-center">
               <Image
                 src="/stickers/stitchblue.png"
                 alt="Stitch"
@@ -41,7 +42,7 @@ export default function Navbar() {
             </div>
           </Link>
 
-          <div className="navbar-actions"><ThemePicker /><PwaControls /></div>
+          <div className="navbar-actions"><CharacterSwitch /><ThemePicker /><PwaControls /></div>
 
           {/* Desktop Navigation (Layar Lebih Besar) */}
           <nav aria-label="Navigasi utama" className="glass-nav glass-nav-desktop hidden md:grid">

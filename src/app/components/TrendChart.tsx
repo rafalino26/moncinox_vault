@@ -10,9 +10,10 @@ import { useTheme } from './ThemeProvider';
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip);
 
 export default function TrendChart({ data }: { data: Transaction[] }) {
-    const { colorMode } = useTheme();
-    const ink = colorMode === 'dark' ? '#c3afd6' : '#666';
-    const grid = colorMode === 'dark' ? '#60497366' : '#0000001a';
+    const { colorMode, preference } = useTheme();
+    const nailong = preference.theme === 'nailong';
+    const ink = nailong ? colorMode === 'dark' ? '#dcc7a0' : '#887247' : colorMode === 'dark' ? '#c3afd6' : '#666';
+    const grid = nailong ? '#a88a4c33' : colorMode === 'dark' ? '#60497366' : '#0000001a';
     // Proses data: kelompokkan pengeluaran per hari
     const days = useMemo(() => groupTransactionsByDay(data), [data]);
 
@@ -22,8 +23,8 @@ export default function TrendChart({ data }: { data: Transaction[] }) {
             {
                 label: 'Pengeluaran Harian',
                 data: days.map(day => day.total),
-                backgroundColor: 'rgba(139, 92, 246, 0.7)', // Ungu
-                borderColor: 'rgba(139, 92, 246, 1)',
+                backgroundColor: nailong ? '#c39a48cc' : 'rgba(139, 92, 246, 0.7)',
+                borderColor: nailong ? '#b58937' : 'rgba(139, 92, 246, 1)',
                 borderWidth: 1,
             },
         ],

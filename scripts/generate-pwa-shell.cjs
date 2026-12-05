@@ -29,7 +29,7 @@ async function generate(root = path.resolve(__dirname, '..'), distName = process
   const images = new Set();
   for (const file of (await files(path.join(root, 'src'))).filter(file => /\.(tsx?|css)$/.test(file))) {
     const source = await fs.readFile(file, 'utf8');
-    for (const match of source.matchAll(/["'`(](\/(?:stickers\/)?[\w.-]+\.(?:png|svg|webp|jpe?g))["'`)]/g)) {
+    for (const match of source.matchAll(/["'`(](\/(?:(?:stickers|nailong)\/)?[\w.-]+\.(?:png|svg|webp|jpe?g))["'`)]/g)) {
       await fs.access(path.join(root, 'public', match[1]));
       images.add(match[1]);
     }

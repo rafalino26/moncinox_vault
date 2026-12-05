@@ -12,12 +12,13 @@ test('theme preferences validate enums and resolve system mode without changing 
   assert.equal(theme.resolveColorMode('system', false), 'light');
   assert.equal(theme.resolveColorMode('light', true), 'light');
   assert.equal(theme.resolveColorMode('dark', false), 'dark');
+  assert.equal(theme.parseTheme({theme:'nailong',mode:'dark'}).theme,'nailong');
   assert.equal(theme.parseTheme({ theme: 'lilac', mode: 'dark', decorations: 'invalid' }).decorations, 'normal');
   assert.deepEqual(theme.parseTheme({ theme: 'lilac', mode: 'dark', decorations: 'calm' }), { theme: 'lilac', mode: 'dark', decorations: 'calm' });
 });
 
 test('head initialization restores the correct theme before hydration and updates the PWA color', () => {
-  for (const name of ['christmas', 'lilac']) for (const mode of ['light', 'dark', 'system']) for (const systemDark of [false, true]) for (const decorations of ['calm', 'normal', 'lively']) {
+  for (const name of ['christmas', 'lilac', 'nailong']) for (const mode of ['light', 'dark', 'system']) for (const systemDark of [false, true]) for (const decorations of ['calm', 'normal', 'lively']) {
     const dataset = { theme: 'christmas', colorMode: 'light' }; let color;
     vm.runInNewContext(theme.themeBootstrap, {
       localStorage: { getItem: key => { assert.equal(key, theme.themeStorageKey); return JSON.stringify({ theme: name, mode, decorations }); } },
@@ -26,7 +27,7 @@ test('head initialization restores the correct theme before hydration and update
     });
     const expected = theme.resolveColorMode(mode, systemDark);
     assert.equal(dataset.theme, name); assert.equal(dataset.colorMode, expected); assert.equal(dataset.decorations, decorations);
-    assert.equal(color, expected === 'dark' ? '#20152f' : '#f5efff');
+    assert.equal(color, name === 'nailong' ? expected === 'dark' ? '#292218' : '#fff7df' : expected === 'dark' ? '#20152f' : '#f5efff');
   }
 });
 

@@ -1,0 +1,71 @@
+.festive-sticker > img.nailong-character-image { display: none; }
+html[data-theme="nailong"] .festive-sticker > img.stitch-character-image { display: none; }
+html[data-theme="nailong"] .festive-sticker > img.nailong-character-image { display: block; }
+
+.character-switch { position: relative; display: flex; align-items: center; justify-content: space-around; flex-shrink: 0; width: 82px; height: 38px; padding: 3px; border: 1px solid var(--night-line, #d8c4e9); border-radius: 99px; background: var(--night-soft, #ede0fa); cursor: pointer; }
+.character-switch img { position: relative; z-index: 1; width: 28px; height: 30px; object-fit: contain; transition: opacity 180ms, transform 180ms; }
+.character-switch-thumb { position: absolute; left: 3px; top: 3px; bottom: 3px; width: 35px; border-radius: 50%; background: var(--night-selected, #fffaff); box-shadow: 0 2px 6px #36204424; transition: transform 200ms ease, background 200ms; }
+.character-switch[aria-checked="false"] .switch-nailong, .character-switch[aria-checked="true"] .switch-stitch { opacity: .5; transform: scale(.85); }
+.character-switch[aria-checked="true"] .character-switch-thumb { transform: translateX(39px); }
+.character-switch:focus-visible { outline: 2px solid var(--brand-text, #b490ce); outline-offset: 3px; }
+
+html[data-theme="nailong"] {
+  --brand-solid: #946519; --brand-soft: #f8e9bc; --brand-line: #dec790; --brand-text: #79551e;
+  --night-surface: #fffcf2; --night-soft: #faf0d5; --night-selected: #f5df9b;
+  --night-ink: #594c36; --night-muted: #816b43; --night-faint: #887247; --night-line: #dfcc9f; --night-accent: #89601e;
+  --scene-light: #fff4cf; --scene-mid: #f1d080; --scene-deep: #c69b49;
+  --color-slate-900: #463a27; --color-slate-800: #594c36; --color-slate-700: #6e5a37; --color-slate-600: #7b6642; --color-slate-500: #887247; --color-slate-400: #947d52;
+  --color-slate-100: #f3e7c9; --color-slate-50: #fbf3dd;
+  --color-purple-900: #6d4b1d; --color-purple-800: #79551e; --color-purple-700: #89601e; --color-purple-300: #f1d992; --color-purple-200: #dfc78e; --color-purple-100: #e9dab4; --color-purple-50: #fff3d1;
+  --color-pink-300: #d9bb7e;
+}
+html[data-theme="nailong"] .app-body { background: linear-gradient(165deg, #fff8df, #f8efd5 55%, #efe2be); color: var(--night-ink); }
+html[data-theme="nailong"] .app-navbar { background: #fffcf2d9; border-color: #e2d0a766; }
+html[data-theme="nailong"] .brand-logo { filter: grayscale(1) sepia(1) saturate(2.5) brightness(.85); }
+html[data-theme="nailong"] :is(.bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/85, .bg-white\/80, .bg-white\/70, .bg-white\/60, .bg-white\/50) { background-color: var(--night-surface); }
+html[data-theme="nailong"] :is([class~="bg-[#5c2799]"], [class~="bg-[#4b1d83]"], [class~="bg-[#743ab7]"]) { background-color: var(--brand-solid); }
+html[data-theme="nailong"] :is([class~="text-[#5c2799]"], [class~="text-[#8451b6]"], [class~="text-[#743ab7]"], [class~="text-[#431478]"]) { color: var(--night-accent); }
+html[data-theme="nailong"] [class~="border-[#d9b3ff]"] { border-color: var(--night-line); }
+html[data-theme="nailong"] .bg-gradient-to-br { background-image: linear-gradient(125deg, #8d641f, #6c4c1b); border-color: #b99553; }
+html[data-theme="nailong"] .bg-gradient-to-tr { background-image: linear-gradient(125deg, #c69432, #91621e); }
+html[data-theme="nailong"] .ledger-hero { background: linear-gradient(120deg, #a87926, #76501d); }
+html[data-theme="nailong"] :is(.ledger-hero-subtitle, .ledger-hero-total p, .ledger-hero-footnote) { color: #f8e8c2; }
+html[data-theme="nailong"] .glass-nav { background: #fff5d6d9; border-color: #dfc78b99; box-shadow: inset 0 1px 0 #fffdf2aa, 0 8px 24px #6c4c1920; }
+html[data-theme="nailong"] .glass-nav-indicator { background: #fffdf2bf; box-shadow: inset 0 1px 0 #fff, 0 2px 8px #86611a16; }
+html[data-theme="nailong"] .history-pending { background: #30291e; border-color: #65563d; }
+html[data-theme="nailong"] .history-pending :is(p, h3, .ledger-amount, .history-sync-status, .ledger-tag) { color: #f7e8c5; }
+html[data-theme="nailong"] .compose-backdrop { background: #30271677; }
+/* Nailong can be previewed while a different theme is active. */
+.theme-preview[data-preview-theme="nailong"] { --preview-bg: #f6e8ba; --preview-card: #fffcf0; --preview-ink: #ffeabe; --preview-muted: #c4a15f; --preview-accent: #a37b2c; }
+.theme-preview[data-preview-theme="nailong"][data-preview-mode="dark"] { --preview-bg: #292218; --preview-card: #473a27; --preview-muted: #cfaf70; }
+html[data-theme="nailong"][data-color-mode="dark"] {
+  --brand-solid: #8d6727; --brand-soft: #4f3e24; --brand-line: #78613a; --brand-text: #e7c27b;
+  --night-surface: #372e22; --night-soft: #443725; --night-selected: #604926; --night-ink: #fff1d1; --night-muted: #dcc7a0; --night-faint: #c8b28a; --night-line: #786343; --night-accent: #f0ce89;
+  --color-slate-900: #fff1d1; --color-slate-800: #f6e5c4; --color-slate-700: #e5cda5; --color-slate-600: #ddc49d; --color-slate-500: #cdb58c; --color-slate-400: #c5ac82; --color-slate-100: #4b3d28; --color-slate-50: #423524;
+  --color-purple-900: #f8dba2; --color-purple-800: #edce91; --color-purple-700: #e9c480; --color-purple-100: #695534; --color-purple-50: #4a3922;
+}
+html[data-theme="nailong"][data-color-mode="dark"] .app-body { background: linear-gradient(165deg, #292218, #30271c, #3b2f20); }
+html[data-theme="nailong"][data-color-mode="dark"] .app-navbar { background: #30271ceb; border-color: #785f3866; }
+html[data-theme="nailong"][data-color-mode="dark"] .brand-logo { filter: grayscale(1) sepia(1) saturate(2) brightness(1.6); }
+html[data-theme="nailong"][data-color-mode="dark"] .glass-nav { background: #463722e8; border-color: #b4925855; }
+html[data-theme="nailong"][data-color-mode="dark"] .glass-nav-indicator { background: #bf965e30; box-shadow: inset 0 1px 0 #ffe7b72b; }
+@media (max-width: 1023px) { .navbar-actions .pwa-install-button { width: 36px; height: 36px; padding: 8px; } .navbar-actions .pwa-install-button span { display: none; } .navbar-companion { display: none; } }
+@media (max-width: 360px) { .app-navbar .brand-logo { width: 90px; } .navbar-actions { gap: 5px; } }
+@media (prefers-reduced-motion: reduce) { .character-switch *, .character-switch-thumb { transition: none; } }
+
+.nailong-card-art { display: none; position: absolute; right: 8px; top: 7px; width: 60px; height: 56px; object-fit: contain; pointer-events: none; }
+html[data-theme="nailong"] .nailong-card-art { display: block; }
+
+.theme-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.theme-option { position: relative; }
+.theme-option-title { display: block; min-height: 38px; text-align: center; font-size: 11px; line-height: 1.35; }
+.theme-option .theme-check { position: absolute; top: 10px; right: 9px; background: var(--night-surface, #fff9ff); }
+.theme-option small { min-height: 33px; text-align: center; }
+html[data-theme="nailong"] { --color-emerald-50: #f8edcd; --color-emerald-600: #97752d; --color-rose-50: #f6e7ce; --color-rose-500: #a36b39; }
+html[data-theme="nailong"][data-color-mode="dark"] { --color-emerald-50: #423b25; --color-emerald-600: #d2b876; --color-rose-50: #473526; --color-rose-500: #dfae80; }
+
+html[data-theme="nailong"] .theme-option[aria-pressed="true"] { border-color: #bc9349; box-shadow: 0 0 0 1px #bc9349; }
+html[data-theme="nailong"] :is(button, input, textarea, select):focus-visible { outline-color: var(--night-accent); }
+html[data-theme="nailong"] :is(.compose-kind[aria-pressed="true"], .compose-person[aria-pressed="true"]) { box-shadow: inset 0 0 0 1px var(--night-line); border-color: var(--night-line); }
+html[data-theme="nailong"] .shadow-lg { --tw-shadow-color: #5f431f30; }
+html[data-theme="nailong"][data-color-mode="dark"] { --color-purple-200: #826a41; --color-purple-300: #e4c785; --color-gray-50: #423524; }
