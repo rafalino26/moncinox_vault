@@ -4,7 +4,7 @@ import { useState, useMemo } from 'react';
 import type { Transaction } from '@prisma/client';
 import { getSpendingSummary } from '../lib/transaction-filters';
 import Image from './FestiveImage';
-import { ChristmasTrim, ChristmasTree, ChristmasOrnaments } from './ChristmasDecor';
+import { ChristmasTrim, ChristmasTree, ChristmasOrnaments, ChristmasCardIllustration } from './ChristmasDecor';
 import { StitchPeek } from './StitchMotion';
 import StitchHanging from './StitchHanging';
 import { 
@@ -208,6 +208,7 @@ export default function SpendingAnalysis({ transactions }: SpendingAnalysisProps
         {/* Income Card */}
         <div className="relative bg-white/95 backdrop-blur-md p-4 sm:p-5 rounded-[24px] border border-purple-100/80 shadow-xs flex flex-col justify-between min-h-[105px]">
           <ChristmasOrnaments />
+          <ChristmasCardIllustration variant="gifts" />
           <div className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
             <FiArrowDown size={18} className="stroke-[2.5]" />
           </div>
@@ -222,6 +223,7 @@ export default function SpendingAnalysis({ transactions }: SpendingAnalysisProps
         {/* Expense Card */}
         <div className="relative bg-white/95 backdrop-blur-md p-4 sm:p-5 rounded-[24px] border border-purple-100/80 shadow-xs flex flex-col justify-between min-h-[105px]">
           <StitchHanging />
+          <ChristmasCardIllustration variant="santa" />
           <div className="w-8 h-8 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center">
             <FiArrowUp size={18} className="stroke-[2.5]" />
           </div>

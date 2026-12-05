@@ -7,6 +7,7 @@ import { StitchActionLabel } from './StitchMotion';
 import type { PendingInput } from '../lib/offline-queue';
 import { calendarDateKey } from '../lib/dates';
 import ComposeDialog from './ComposeDialog';
+import { ChristmasCardIllustration, ChristmasFieldDecoration } from './ChristmasDecor';
 
 interface ComposeProps {
   onClose: () => void;
@@ -86,6 +87,7 @@ export default function TransactionCompose({ onClose, onSave, initial, title = '
           <div className="compose-fields">
             {errorMessage && <p id={`${formId}-error`} role="alert" className="compose-error">{errorMessage}</p>}
             <div className="compose-amount">
+              <ChristmasCardIllustration variant="snowman" className="christmas-amount-art" />
               <div><span aria-hidden="true">Rp</span><input id={`${formId}-amount`} aria-label="Jumlah transaksi dalam rupiah" type="text" inputMode="numeric" placeholder="0" value={displayValue}
                 onChange={handleAmountChange} disabled={isSubmitting} aria-describedby={errorMessage ? `${formId}-error` : undefined} autoFocus required /></div>
             </div>
@@ -94,9 +96,11 @@ export default function TransactionCompose({ onClose, onSave, initial, title = '
               <legend>Jenis transaksi</legend>
               <div className="compose-choices">
                 <button type="button" className="compose-kind" aria-pressed={tipe === 'pengeluaran'} onClick={() => setTipe('pengeluaran')}>
+                  <ChristmasFieldDecoration variant="bell" />
                   <span className="compose-kind-icon"><FiArrowUpRight aria-hidden="true" /></span><span><strong>Pengeluaran</strong><small>Pakai saldo</small></span>
                 </button>
                 <button type="button" className="compose-kind" aria-pressed={tipe === 'tabungan'} onClick={() => setTipe('tabungan')}>
+                  <ChristmasFieldDecoration variant="gift" />
                   <span className="compose-kind-icon"><FiBookmark aria-hidden="true" /></span><span><strong>Tabungan</strong><small>Sisihkan saldo</small></span>
                 </button>
               </div>
@@ -108,6 +112,7 @@ export default function TransactionCompose({ onClose, onSave, initial, title = '
                 {([{ value: 'Saya', name: 'Puskasw', person: 'Rafa', avatar: '/rafa.png' },
                   { value: 'Pacar_Saya', name: 'Miskasw', person: 'Monik', avatar: '/monik.png' }] as const).map(person =>
                     <button type="button" key={person.value} className="compose-person" aria-pressed={sumber === person.value} onClick={() => setSumber(person.value)}>
+                      <ChristmasFieldDecoration />
                       <Image src={person.avatar} alt="" width={30} height={30} sizes="30px" />
                       <span><strong>{person.name}</strong><small>{person.person}</small></span>
                       <span className="compose-person-check" aria-hidden="true">{sumber === person.value && <FiCheck />}</span>
@@ -116,15 +121,18 @@ export default function TransactionCompose({ onClose, onSave, initial, title = '
             </fieldset>}
 
             {!income && <label className="compose-field" htmlFor={`${formId}-note`}><span>Keterangan</span>
+              <ChristmasFieldDecoration />
               <input id={`${formId}-note`} type="text" placeholder={tipe === 'tabungan' ? 'Misalnya, tabungan liburan...' : 'Misalnya, makan bareng atau kopi sore...'}
                 value={keterangan} onChange={event => setKeterangan(event.target.value)} disabled={isSubmitting} required={tipe !== 'tabungan'} maxLength={1000} />
             </label>}
             {(!income || incomeDetails) && <label className="compose-field" htmlFor={`${formId}-date`}><span><FiCalendar aria-hidden="true" />Tanggal catatan</span>
+              <ChristmasFieldDecoration variant="bell" />
               <input id={`${formId}-date`} type="date" value={tanggal} onChange={event => setTanggal(event.target.value)} disabled={isSubmitting} required />
             </label>}
           </div>
           <footer className="compose-footer">
             <button type="submit" className="compose-submit" disabled={isSubmitting} aria-busy={isSubmitting}>
+              <ChristmasFieldDecoration variant="gift" />
               <StitchActionLabel pending={isSubmitting}>{submitLabel}</StitchActionLabel>
             </button>
             <p>{income ? 'mizukuzuw & puzukuzuw' : 'jangan borosw borosw'}</p>

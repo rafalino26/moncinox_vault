@@ -1,4 +1,73 @@
+import type { CSSProperties } from 'react';
+
 /** Small, local SVG decorations: no image downloads or animation runtime. */
+export function ChristmasSnow({ local = false }: { local?: boolean }) {
+  return <div className={local ? 'christmas-modal-snow' : 'christmas-snow'} aria-hidden="true">
+    {Array.from({ length: local ? 12 : 56 }, (_, index) => <span key={index} className="christmas-flake" style={{
+      '--snow-x': `${(index * 37 + 7) % 100}%`,
+      '--snow-size': `${2 + index % 4}px`,
+      '--snow-duration': `${10 + index % 9}s`,
+      '--snow-delay': `${-(index * 13 % 23)}s`,
+      '--snow-drift': `${(index % 2 ? 1 : -1) * (18 + index % 5 * 12)}px`,
+      '--snow-opacity': .35 + index % 4 * .13,
+    } as CSSProperties} />)}
+  </div>;
+}
+
+export function ChristmasFieldDecoration({ variant = 'sprig' }: { variant?: 'sprig' | 'gift' | 'bell' }) {
+  return <svg className={`christmas-field-decoration christmas-field-${variant}`} viewBox="0 0 40 40" fill="none" aria-hidden="true" focusable="false">
+    {variant === 'sprig' ? <>
+      <path d="M9 30 29 10M16 23l-8-2m13-3-1-9m2 9 9 1m-14 4 2 9" stroke="#b09bc7" strokeWidth="2" strokeLinecap="round" />
+      <path d="m11 26-6-9q10 0 12 6m7-10 1-9q8 5 4 11m-8 4q8-5 13 2l-9 3" fill="#c5afd8" />
+      <g fill="#d1a7c7"><circle cx="14" cy="27" r="3" /><circle cx="19" cy="28" r="3" /><circle cx="17" cy="23" r="3" /></g>
+      <path d="m29 27 1-3 1 3 3 1-3 1-1 3-1-3-3-1Z" fill="#e2c69e" />
+    </> : variant === 'gift' ? <>
+      <rect x="7" y="16" width="26" height="18" rx="4" fill="#ccb1df" stroke="#af8cc8" />
+      <path d="M20 16v18M7 22h26" stroke="#fff9ff" strokeWidth="3" />
+      <path d="M20 16q-17 0-11-8 7-5 11 8Zm0 0q17 0 11-8-7-5-11 8Z" fill="#eee0f7" stroke="#b391c9" strokeWidth="1.5" />
+      <path d="M6 17q14-4 28 0" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+    </> : <g className="christmas-bell">
+      <path d="M18 9V6h5v3" stroke="#ae8fbb" strokeWidth="2" /><path d="M10 27q4-5 4-12 6-11 13 0 0 7 4 12Z" fill="#e9d3b5" stroke="#cbb08f" strokeWidth="1.5" />
+      <path d="M10 27h21" stroke="#fffbf4" strokeWidth="3" strokeLinecap="round" /><circle cx="21" cy="31" r="3" fill="#b79acb" />
+      <path d="m17 10-8-4 1 8 8-2m6-2 8-4-1 8-8-2" fill="#cbb0df" /><circle cx="21" cy="10" r="3" fill="#b28cc8" />
+    </g>}
+  </svg>;
+}
+
+export function ChristmasCardIllustration({ variant, className = '' }: { variant: 'gifts' | 'santa' | 'snowman'; className?: string }) {
+  return <svg className={`christmas-card-art ${className}`} viewBox="0 0 110 90" fill="none" aria-hidden="true" focusable="false">
+    <ellipse cx="55" cy="82" rx="50" ry="6" fill="#eee4f5" />
+    {variant === 'gifts' ? <>
+      <path d="m77 6 2 5 6 1-4 4 1 5-5-3-5 3 1-5-4-4 6-1Z" fill="#e6c89e" />
+      <path d="m77 22 15 21h-8l15 22H55l14-22h-7Z" fill="#cab4dc" stroke="#b198c4" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M68 40q9 5 18 0m-23 18q14 7 29 0" stroke="#fffaff" strokeWidth="3" strokeLinecap="round" />
+      <path d="M73 66h8v15h-8Z" fill="#bea1c6" />
+      <rect x="13" y="52" width="36" height="29" rx="5" fill="#b996d0" stroke="#a582bf" /><path d="M31 52v29M13 63h36" stroke="#f8edf9" strokeWidth="4" />
+      <path d="M31 52q-20-1-15-10 8-6 15 10Zm0 0q21-1 15-10-7-6-15 10Z" fill="#e5d5ef" stroke="#b99acb" strokeWidth="1.5" />
+      <g className="christmas-present-bob"><rect x="44" y="61" width="25" height="21" rx="4" fill="#e8d6bb" stroke="#d4b994" /><path d="M57 61v21m-13-14h25" stroke="#fffbf5" strokeWidth="3" /></g>
+    </> : variant === 'santa' ? <>
+      <g className="christmas-santa-wave"><path d="m68 60 11-12 4-14" stroke="#a47bbf" strokeWidth="12" strokeLinecap="round" /><path d="m79 39 8 1" stroke="#fff9ff" strokeWidth="5" /><circle cx="84" cy="31" r="6" fill="#efd7d0" /></g>
+      <path d="M27 81V65q0-18 24-18 24 0 24 18v16Z" fill="#b18dca" stroke="#9574b0" strokeWidth="1.5" />
+      <path d="M30 72h42" stroke="#e6d5ed" strokeWidth="5" /><rect x="47" y="69" width="9" height="7" rx="2" fill="#dbc19f" />
+      <circle cx="51" cy="35" r="19" fill="#f0d8d1" />
+      <g transform="translate(24 -1) scale(.58)"><SantaHat /></g>
+      <path d="M32 36q-2 31 19 31 23-7 18-31l-9 9-10-3-9 3Z" fill="#fffafc" stroke="#ede0f0" />
+      <path d="M43 35h1m14 0h1" stroke="#775386" strokeWidth="2.5" strokeLinecap="round" /><ellipse cx="51" cy="41" rx="5" ry="3.5" fill="#dfb7c4" />
+      <path d="M50 51q4 3 7-1" stroke="#b58aa5" strokeWidth="1.5" strokeLinecap="round" />
+      <rect x="10" y="66" width="23" height="17" rx="4" fill="#d9c6e8" stroke="#bca3cf" /><path d="M21 66v17m-11-9h23" stroke="#fffaff" strokeWidth="3" />
+    </> : <>
+      <ellipse cx="54" cy="66" rx="24" ry="18" fill="#fffcff" stroke="#dfd0eb" strokeWidth="1.5" />
+      <circle cx="54" cy="38" r="17" fill="#fffcff" stroke="#dfd0eb" strokeWidth="1.5" />
+      <g transform="translate(32 5) scale(.48)"><SantaHat /></g>
+      <path d="m32 63-14-8m57 8 13-10" stroke="#b7a0c4" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M40 51q13 6 28 0m-5 3 3 12" stroke="#bfa2d2" strokeWidth="6" strokeLinecap="round" />
+      <path d="M48 38h1m12 0h1" stroke="#9273a7" strokeWidth="2.5" strokeLinecap="round" /><path d="m54 42 8 2-8 2Z" fill="#d5b692" />
+      <g fill="#c0a7d3"><circle cx="54" cy="64" r="2" /><circle cx="54" cy="73" r="2" /></g>
+    </>}
+    <path className="christmas-lights" d="m96 23 2 4 5 1-5 1-2 5-1-5-5-1 5-1Zm-81 4 1 3 4 1-4 1-1 4-1-4-4-1 4-1Z" fill="#e5ccaa" />
+  </svg>;
+}
+
 export function SantaHat() {
   return <>
     <path d="M10 64C14 34 24 9 50 7c21-2 32 13 39 33L75 47C66 29 59 31 57 44l-2 21Z" fill="#9865bc" stroke="#75469a" strokeWidth="2" />

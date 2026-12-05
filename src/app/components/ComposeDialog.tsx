@@ -2,6 +2,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import Image from './FestiveImage';
+import { ChristmasSnow, ChristmasTrim } from './ChristmasDecor';
 import { FiX } from 'react-icons/fi';
 import { useSwipeDismiss } from '../lib/use-swipe-dismiss';
 
@@ -35,7 +36,9 @@ export default function ComposeDialog({ title, subtitle, busy, onClose, children
           else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
         }
       }}>
+      <ChristmasSnow local />
       <header className="compose-header" {...swipe}>
+        <ChristmasTrim />
         <div className="compose-handle" aria-hidden="true" />
         <div className="compose-header-copy"><p className="compose-eyebrow">mizukuzuw &amp; puzukuzuw</p><h2 id={id}>{title}</h2><p>{subtitle}</p></div>
         <Image src="/stickers/stitchblue3.png" alt="" width={95} height={108} sizes="95px" className="compose-stitch" />
