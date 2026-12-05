@@ -4,6 +4,7 @@ import Link from './OfflineLink';
 import { usePathname } from 'next/navigation';
 import Image from './FestiveImage';
 import PwaControls from './PwaControls';
+import ThemePicker from './ThemePicker';
 
 const navItems = [
   { href: '/', label: 'Dashboard' },
@@ -16,7 +17,7 @@ export default function Navbar() {
   const activeIndex = navItems.findIndex((item) => pathname === item.href);
 
   return (
-    <header className="bg-white/65 sticky top-0 z-40 border-b border-white/60">
+    <header className="app-navbar sticky top-0 z-40 border-b">
       <div className="max-w-5xl mx-auto px-4">
         <div className="flex items-center justify-between h-14 sm:h-16">
           {/* Logo & Stitch Brand */}
@@ -27,7 +28,7 @@ export default function Navbar() {
               width={105}
               height={34}
               priority
-              className="object-contain"
+              className="brand-logo object-contain"
             />
             <div className="flex items-center">
               <Image
@@ -40,7 +41,7 @@ export default function Navbar() {
             </div>
           </Link>
 
-          <PwaControls />
+          <div className="navbar-actions"><ThemePicker /><PwaControls /></div>
 
           {/* Desktop Navigation (Layar Lebih Besar) */}
           <nav aria-label="Navigasi utama" className="glass-nav glass-nav-desktop hidden md:grid">

@@ -5,10 +5,14 @@ import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Tooltip } fro
 import type { Transaction } from '@prisma/client';
 import { useMemo } from 'react';
 import { groupTransactionsByDay } from '../lib/transaction-groups';
+import { useTheme } from './ThemeProvider';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip);
 
 export default function TrendChart({ data }: { data: Transaction[] }) {
+    const { colorMode } = useTheme();
+    const ink = colorMode === 'dark' ? '#c3afd6' : '#666';
+    const grid = colorMode === 'dark' ? '#60497366' : '#0000001a';
     // Proses data: kelompokkan pengeluaran per hari
     const days = useMemo(() => groupTransactionsByDay(data), [data]);
 
@@ -27,6 +31,7 @@ export default function TrendChart({ data }: { data: Transaction[] }) {
     
     const options = {
         responsive: true,
+        scales: { x: { ticks: { color: ink }, grid: { color: grid } }, y: { ticks: { color: ink }, grid: { color: grid } } },
         plugins: {
             legend: {
                 display: false, // Kita tidak butuh legend untuk satu data
@@ -34,6 +39,7 @@ export default function TrendChart({ data }: { data: Transaction[] }) {
             title: {
                 display: true,
                 text: 'iniii 7 hari terakhirrr',
+                color: ink,
             },
         },
     };

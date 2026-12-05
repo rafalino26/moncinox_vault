@@ -2,6 +2,7 @@
 
 import { Doughnut } from 'react-chartjs-2';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
+import { useTheme } from './ThemeProvider';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
@@ -11,6 +12,8 @@ interface DonutChartProps {
 }
 
 export default function DashboardDonutChart({ pemasukan, pengeluaran }: DonutChartProps) {
+    const { colorMode } = useTheme();
+    const ink = colorMode === 'dark' ? '#c3afd6' : '#666';
     const data = {
         labels: ['Tabungan', 'Pengeluaran'],
         datasets: [
@@ -35,10 +38,12 @@ export default function DashboardDonutChart({ pemasukan, pengeluaran }: DonutCha
         plugins: {
             legend: {
                 position: 'top' as const,
+                labels: { color: ink },
             },
             title: {
                 display: true,
                 text: 'Perbandingan Tabungan vs Pengeluaran Bulan Ini',
+                color: ink,
             },
         },
     };

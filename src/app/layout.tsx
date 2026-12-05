@@ -5,6 +5,8 @@ import Navbar from './components/Navbar';
 import BottomNav from './components/BottomNav';
 import GlobalFABModal from './components/GlobalFABModal';
 import ChristmasScene from './components/ChristmasScene';
+import ThemeProvider from './components/ThemeProvider';
+import { themeBootstrap } from './lib/theme';
 import { WalletProvider, FinanceCacheNotice } from './components/WalletContext';
 
 const inter = Inter({ subsets: ['latin'] });
@@ -26,8 +28,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id">
-      <body className={`${inter.className} bg-gradient-to-b from-[#f5efff] via-[#ebe0fa] to-[#e2d0f7] min-h-screen overflow-x-hidden text-slate-800 antialiased`}>
+    <html lang="id" data-theme="christmas" data-color-mode="light" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: themeBootstrap }} /></head>
+      <body className={`${inter.className} app-body min-h-screen overflow-x-hidden antialiased`}>
+        <ThemeProvider>
         <WalletProvider>
           <ChristmasScene />
           <Navbar />
@@ -42,6 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {/* Global Floating Action Button (+) & Modal Transaksi (Ada di semua halaman) */}
           <GlobalFABModal />
         </WalletProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
