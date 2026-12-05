@@ -2,7 +2,7 @@
 
 import Link from './OfflineLink';
 import { usePathname } from 'next/navigation';
-import Image from 'next/image';
+import Image from './FestiveImage';
 import PwaControls from './PwaControls';
 
 const navItems = [

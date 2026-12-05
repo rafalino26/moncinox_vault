@@ -4,6 +4,7 @@ import './globals.css';
 import Navbar from './components/Navbar';
 import BottomNav from './components/BottomNav';
 import GlobalFABModal from './components/GlobalFABModal';
+import ChristmasScene from './components/ChristmasScene';
 import { WalletProvider, FinanceCacheNotice } from './components/WalletContext';
 
 const inter = Inter({ subsets: ['latin'] });
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="id">
       <body className={`${inter.className} bg-gradient-to-b from-[#f5efff] via-[#ebe0fa] to-[#e2d0f7] min-h-screen overflow-x-hidden text-slate-800 antialiased`}>
         <WalletProvider>
+          <ChristmasScene />
           <Navbar />
           <main className="max-w-5xl mx-auto p-3 sm:p-6 lg:p-8 pb-[calc(7rem+env(safe-area-inset-bottom,0px))] md:pb-16 overflow-x-hidden">
             <FinanceCacheNotice />

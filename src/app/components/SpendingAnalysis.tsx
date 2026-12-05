@@ -3,7 +3,8 @@
 import { useState, useMemo } from 'react';
 import type { Transaction } from '@prisma/client';
 import { getSpendingSummary } from '../lib/transaction-filters';
-import Image from 'next/image';
+import Image from './FestiveImage';
+import { ChristmasTrim, ChristmasTree, ChristmasOrnaments } from './ChristmasDecor';
 import { StitchPeek } from './StitchMotion';
 import StitchHanging from './StitchHanging';
 import { 
@@ -143,6 +144,8 @@ export default function SpendingAnalysis({ transactions }: SpendingAnalysisProps
         onMouseUp={handleMouseUp}
         className="group relative bg-white/95 backdrop-blur-md p-6 sm:p-7 rounded-[28px] border border-purple-100/80 shadow-sm select-none cursor-grab active:cursor-grabbing transition-all hover:border-purple-200 overflow-hidden"
       >
+        <ChristmasTrim />
+        <ChristmasTree className="christmas-summary-tree" />
         {/* Hiasan Stitch & Angel di pojok belakang (Watermark Keren) */}
         <div className="absolute -bottom-3 -right-2 opacity-20 group-hover:opacity-35 transition-opacity pointer-events-none">
           <Image
@@ -203,7 +206,8 @@ export default function SpendingAnalysis({ transactions }: SpendingAnalysisProps
       {/* 3. Dua Kartu di Bawah: Income vs Expense */}
       <div className="grid grid-cols-2 gap-3 sm:gap-4">
         {/* Income Card */}
-        <div className="bg-white/95 backdrop-blur-md p-4 sm:p-5 rounded-[24px] border border-purple-100/80 shadow-xs flex flex-col justify-between min-h-[105px]">
+        <div className="relative bg-white/95 backdrop-blur-md p-4 sm:p-5 rounded-[24px] border border-purple-100/80 shadow-xs flex flex-col justify-between min-h-[105px]">
+          <ChristmasOrnaments />
           <div className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
             <FiArrowDown size={18} className="stroke-[2.5]" />
           </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import Image from './FestiveImage';
 import { useEffect, useRef } from 'react';
 
 export default function StitchHanging() {

@@ -1,7 +1,7 @@
 'use client';
 
 import { FiPlus } from 'react-icons/fi';
-import Image from 'next/image';
+import Image from './FestiveImage';
 
 interface FABProps {
   onClick: () => void;

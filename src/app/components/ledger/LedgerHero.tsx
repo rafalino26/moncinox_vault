@@ -1,10 +1,13 @@
-import Image from 'next/image';
+import Image from '../FestiveImage';
+import { ChristmasTrim, ChristmasTree } from '../ChristmasDecor';
 import { rupiah } from '../../lib/ledger';
 
 export default function LedgerHero({ title, subtitle, total, label, period, count, sticker }: {
   title: string; subtitle?: string; total: number | null; label: string; period: string; count: number; sticker: string;
 }) {
   return <section className="ledger-hero" aria-label={`Ringkasan ${title.toLowerCase()}`}>
+    <ChristmasTrim />
+    <ChristmasTree className="christmas-hero-tree" />
     <div className="ledger-hero-content">
       <h1>{title}</h1>
       {subtitle && <p className="ledger-hero-subtitle">{subtitle}</p>}

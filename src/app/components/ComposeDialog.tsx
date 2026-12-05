@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import Image from 'next/image';
+import Image from './FestiveImage';
 import { FiX } from 'react-icons/fi';
 import { useSwipeDismiss } from '../lib/use-swipe-dismiss';
 

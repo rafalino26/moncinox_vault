@@ -1,0 +1,53 @@
+/* Seasonal decoration stays separate from the financial UI and does not affect layout. */
+.festive-sticker { position: relative; display: inline-block; flex-shrink: 0; width: var(--sticker-width); height: var(--sticker-height); vertical-align: middle; }
+.festive-sticker > img { display: block; }
+.festive-sticker-hats { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+
+.christmas-scene { position: fixed; inset: 0; z-index: 43; overflow: hidden; pointer-events: none; user-select: none; contain: strict; }
+.christmas-flake { position: absolute; top: -16px; left: var(--snow-x); width: var(--snow-size); height: var(--snow-size); border-radius: 50%; background: #fff; box-shadow: 0 0 1px #b69dc955; opacity: var(--snow-opacity); animation: christmas-snowfall var(--snow-duration) var(--snow-delay) linear infinite; }
+.christmas-flake:nth-child(7n) { border-radius: 1px; background: #fcf8ff; width: 7px; height: 2px; }
+.christmas-flake:nth-child(7n)::after { content: ''; position: absolute; inset: 0; background: inherit; transform: rotate(90deg); }
+.christmas-sleigh { position: absolute; top: 20%; left: 0; width: clamp(210px, 58vw, 330px); opacity: 0; animation: christmas-cross-out 24s 2s linear infinite; }
+.christmas-sleigh svg { display: block; width: 100%; height: auto; }
+.christmas-sleigh-back { top: 38%; animation-name: christmas-cross-back; animation-delay: 14s; }
+.christmas-sleigh-back > svg { transform: scaleX(-1); }
+.christmas-scene[data-paused="true"] * { animation-play-state: paused; }
+.christmas-scene[data-save-data="true"] { display: none; }
+
+.christmas-trim { position: absolute; top: 0; left: 0; width: 100%; height: 27px; pointer-events: none; z-index: 1; }
+.christmas-lights { animation: christmas-twinkle 4s ease-in-out infinite alternate; }
+.christmas-tree { position: absolute; width: 51px; height: 65px; pointer-events: none; }
+.christmas-summary-tree { left: 8px; bottom: 2px; opacity: .5; }
+.christmas-hero-tree { right: 7px; bottom: 10px; opacity: .55; }
+.christmas-ornaments { position: absolute; right: 8px; bottom: -25px; width: 60px; height: 42px; z-index: 2; pointer-events: none; }
+.christmas-ornaments svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.christmas-bauble { transform-box: fill-box; transform-origin: 50% -15px; animation: christmas-sway 4.8s ease-in-out infinite alternate; }
+.christmas-bauble + .christmas-bauble { animation-delay: -2.4s; }
+
+@keyframes christmas-snowfall {
+  to { transform: translate3d(var(--snow-drift), calc(100dvh + 32px), 0) rotate(180deg); }
+}
+/* 12.5% of a 24-second cycle = three seconds in flight, followed by a quiet gap. */
+@keyframes christmas-cross-out {
+  0% { opacity: 1; transform: translate3d(calc(100vw + 32px), 0, 0) rotate(-3deg); }
+  6% { opacity: 1; transform: translate3d(calc(50vw - 50%), -18px, 0) rotate(0); }
+  12.5% { opacity: 1; transform: translate3d(calc(-100% - 32px), 0, 0) rotate(3deg); }
+  12.51%, 100% { opacity: 0; transform: translate3d(calc(-100% - 32px), 0, 0); }
+}
+@keyframes christmas-cross-back {
+  0% { opacity: 1; transform: translate3d(calc(-100% - 32px), 0, 0) rotate(3deg); }
+  6% { opacity: 1; transform: translate3d(calc(50vw - 50%), -18px, 0) rotate(0); }
+  12.5% { opacity: 1; transform: translate3d(calc(100vw + 32px), 0, 0) rotate(-3deg); }
+  12.51%, 100% { opacity: 0; transform: translate3d(calc(100vw + 32px), 0, 0); }
+}
+@keyframes christmas-twinkle { to { opacity: .5; } }
+@keyframes christmas-sway { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+
+body:has(.christmas-scene[data-paused="true"]) :is(.christmas-lights, .christmas-bauble),
+body:has(.christmas-scene[data-save-data="true"]) :is(.christmas-lights, .christmas-bauble) { animation-play-state: paused; }
+@media (max-width: 640px) { .christmas-flake:nth-child(n + 29) { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .christmas-scene { display: none; }
+  .christmas-lights, .christmas-bauble { animation: none; }
+}
+@media print { .christmas-scene, .christmas-trim, .christmas-tree, .christmas-ornaments { display: none; } }

@@ -1,5 +1,5 @@
 import type { HistoryTransaction } from '../lib/transaction-history';
-import Image from 'next/image';
+import Image from './FestiveImage';
 import { FiClock, FiTrendingDown, FiTrendingUp } from 'react-icons/fi';
 import QueuedTransactionActions from './QueuedTransactionActions';
 import { syncLabel } from '../lib/transaction-history';

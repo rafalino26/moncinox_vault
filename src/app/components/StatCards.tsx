@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
+import Image from './FestiveImage';
+import { ChristmasTrim } from './ChristmasDecor';
 import AddUangSakuModal from './AddUangSakuModal';
 import type { Wallet } from '@prisma/client';
 
@@ -43,6 +44,7 @@ export default function StatCards({
             className="group relative bg-gradient-to-br from-[#3b126d] via-[#4c1d86] to-[#250849] text-white p-4 sm:p-5 rounded-[26px] shadow-lg shadow-purple-950/20 border border-purple-700/50 cursor-pointer transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] overflow-hidden flex flex-col justify-between min-h-[120px] sm:min-h-[135px]"
             title="Klik untuk tambah uang saku Puskasw"
           >
+            <ChristmasTrim />
             {/* Hiasan Stitch Blue di background pojok */}
             <div className="absolute -bottom-2 -right-2 opacity-25 group-hover:opacity-40 transition-opacity pointer-events-none">
               <Image
@@ -89,6 +91,7 @@ export default function StatCards({
             className="group relative bg-white/95 text-slate-900 p-4 sm:p-5 rounded-[26px] shadow-lg shadow-purple-200/40 border-2 border-[#d9b3ff] cursor-pointer transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] overflow-hidden flex flex-col justify-between min-h-[120px] sm:min-h-[135px]"
             title="Klik untuk tambah uang saku Miskasw"
           >
+            <ChristmasTrim />
             {/* Hiasan Stitch Pink di background pojok */}
             <div className="absolute -bottom-2 -right-2 opacity-25 group-hover:opacity-40 transition-opacity pointer-events-none">
               <Image

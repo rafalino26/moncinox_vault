@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import Image from './FestiveImage';
 import type { ReactNode } from 'react';
 
 function StitchRocket({ compact = false }: { compact?: boolean }) {

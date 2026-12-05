@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import Image from 'next/image';
+import Image from './FestiveImage';
 
 const FeedbackContext = createContext<((message: string) => void) | null>(null);
 
