@@ -8,6 +8,7 @@ import type { PendingInput } from '../lib/offline-queue';
 import { calendarDateKey } from '../lib/dates';
 import ComposeDialog from './ComposeDialog';
 import { ChristmasCardIllustration, ChristmasFieldDecoration } from './ChristmasDecor';
+import { readTransactionSource, rememberTransactionSource, type TransactionSource } from '../lib/transaction-source-preference';
 
 interface ComposeProps {
   onClose: () => void;
@@ -25,7 +26,7 @@ export default function TransactionCompose({ onClose, onSave, initial, title = '
   const [displayValue, setDisplayValue] = useState(initial ? new Intl.NumberFormat('id-ID').format(initial.jumlah) : '');
   const [realValue, setRealValue] = useState(initial ? String(initial.jumlah) : '');
   const [tipe, setTipe] = useState<'pengeluaran' | 'tabungan'>(initial?.tipe || 'pengeluaran');
-  const [sumber, setSumber] = useState<'Saya' | 'Pacar_Saya'>(initial?.sumber || 'Saya');
+  const [sumber, setSumber] = useState<TransactionSource>(() => initial?.sumber ?? (income ? 'Saya' : readTransactionSource()));
   const [keterangan, setKeterangan] = useState(initial?.keterangan || '');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submitLock = useRef(false);
@@ -41,6 +42,11 @@ export default function TransactionCompose({ onClose, onSave, initial, title = '
 
   const [tanggal, setTanggal] = useState(initial ? calendarDateKey(initial.tanggal) : getTodayString());
 
+  const selectSource = (source: TransactionSource) => {
+    setSumber(source);
+    // Editing someone else's record must not replace this device's default.
+    if (!initial && !income) rememberTransactionSource(source);
+  };
 
   const handleAmountChange = (e: ChangeEvent<HTMLInputElement>) => {
     const rawValue = e.target.value.replace(/[^0-9]/g, '');
@@ -111,7 +117,7 @@ export default function TransactionCompose({ onClose, onSave, initial, title = '
               <div className="compose-choices">
                 {([{ value: 'Saya', name: 'Puskasw', person: 'Rafa', avatar: '/rafa.png' },
                   { value: 'Pacar_Saya', name: 'Miskasw', person: 'Monik', avatar: '/monik.png' }] as const).map(person =>
-                    <button type="button" key={person.value} className="compose-person" aria-pressed={sumber === person.value} onClick={() => setSumber(person.value)}>
+                    <button type="button" key={person.value} className="compose-person" aria-pressed={sumber === person.value} onClick={() => selectSource(person.value)}>
                       <ChristmasFieldDecoration />
                       <Image src={person.avatar} alt="" width={30} height={30} sizes="30px" />
                       <span><strong>{person.name}</strong><small>{person.person}</small></span>

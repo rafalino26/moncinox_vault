@@ -48,3 +48,49 @@ test('income shares the same amount/submit UI while hiding irrelevant transactio
   assert.equal(nodes.filter(node => node.type === 'input').length, 1);
   assert.ok(nodes.some(node => node.props?.className === 'compose-submit'));
 });
+
+function device(t, initialSource) {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  const values = new Map(initialSource ? [['moncinox:transaction-source:v1', initialSource]] : []);
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: { localStorage: {
+    getItem: key => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+  } } });
+  t.after(() => {
+    if (previous) Object.defineProperty(globalThis, 'window', previous);
+    else delete globalThis.window;
+  });
+  return values;
+}
+
+const people = value => value.nodes.filter(node => node.props?.className === 'compose-person');
+const newForm = () => form({ onSave: async () => {}, onClose: () => {} });
+
+test('new forms remember explicit wallet choices across closing/reopening without requiring a transaction', t => {
+  const values = device(t);
+  assert.equal(people(newForm())[0].props['aria-pressed'], true);
+  people(newForm())[1].props.onClick();
+  assert.equal(values.get('moncinox:transaction-source:v1'), 'Pacar_Saya');
+  assert.equal(people(newForm())[1].props['aria-pressed'], true);
+  people(newForm())[0].props.onClick();
+  assert.equal(people(newForm())[0].props['aria-pressed'], true);
+});
+
+test('editing uses the record owner and never overwrites the remembered device preference', t => {
+  const values = device(t, 'Pacar_Saya');
+  const edit = form({ initial: { ...input, sumber: 'Saya' }, onSave: async () => {}, onClose: () => {} });
+  assert.equal(people(edit)[0].props['aria-pressed'], true);
+  people(edit)[1].props.onClick(); people(edit)[0].props.onClick();
+  assert.equal(values.get('moncinox:transaction-source:v1'), 'Pacar_Saya');
+  assert.equal(people(newForm())[1].props['aria-pressed'], true);
+});
+
+test('invalid or unavailable local storage falls back safely and wallet selection still works', t => {
+  device(t, 'invalid-person');
+  assert.equal(people(newForm())[0].props['aria-pressed'], true);
+  Object.defineProperty(window, 'localStorage', { get() { throw Error('Storage blocked'); } });
+  const blocked = newForm();
+  assert.equal(people(blocked)[0].props['aria-pressed'], true);
+  assert.doesNotThrow(() => people(blocked)[1].props.onClick());
+  assert.ok(blocked.changes.includes('Pacar_Saya'));
+});
