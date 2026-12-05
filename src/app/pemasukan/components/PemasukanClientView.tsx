@@ -53,7 +53,7 @@ export default function PemasukanClientView() {
   if (incomeData.isLoading && !incomeData.error) return <StitchLoading centered />;
   return <div className="ledger-page">
     <LedgerHero title="Pemasukan" subtitle="mizukuzuw & puzukuzuw" label="Total pemasukan" total={incomeData.data ? filtered.reduce((sum, item) => sum + item.jumlah, 0) : null}
-      period={periodLabels[filters.rentang] || 'Hasil filter'} count={filtered.length} sticker="/stickers/stitchbareng3.png" />
+      period={periodLabels[filters.rentang] || 'Hasil filter'} count={filtered.length} sticker="/stickers/stitchbareng3.png" activity="gift" />
     <div className="ledger-segments" aria-label="Penerima pemasukan">{[['semua', 'Semua'], ['Saya', 'Puskasw'], ['Pacar_Saya', 'Miskasw']].map(([value, label]) =>
       <button type="button" key={value} aria-pressed={filters.sumber === value} onClick={() => update('sumber', value)}>{label}</button>)}</div>
     <LedgerFilters filters={filters} update={update} search={query} onSearch={setQuery} income />

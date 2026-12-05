@@ -7,6 +7,7 @@ const hats: Record<string, { box: [number, number]; caps: [number, number, numbe
   'stitchblue.png': { box: [216, 233], caps: [[71, 27, 66, -8]] },
   'stitchblue2.png': { box: [724, 345], caps: [[271, -23, 190, -5]] },
   'stitchblue3.png': { box: [348, 406], caps: [[112, -6, 154, -9]] },
+  'stitchpink.png': { box: [194, 259], caps: [[54, -9, 120, 10]] },
   'stitchpink1.png': { box: [450, 555], caps: [[155, 122, 157, 8]] },
   'stitchbareng.png': { box: [320, 320], caps: [[100, 57, 103, -10], [212, 22, 89, 12]] },
   'stitchbareng3.png': { box: [577, 433], caps: [[183, 52, 101, -15], [290, 41, 128, 8]] },

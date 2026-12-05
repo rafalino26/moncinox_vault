@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./christmas.css";
 @import "./themes.css";
+@import "./stitch-activities.css";
 
 .conflict-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .conflict-column { min-width: 0; border: 1px solid var(--night-line, #e8d9f3); border-radius: 16px; padding: 12px; background: var(--night-soft, #faf5fe); }

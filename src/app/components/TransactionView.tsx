@@ -65,7 +65,7 @@ export default function TransactionView() {
   if (transactionData.isLoading && !transactionData.error) return <StitchLoading centered />;
   return <div className="ledger-page">
     <LedgerHero title="Pengeluaran" subtitle="jangan borosw borosw" label={tipe === 'semua' ? 'Pengeluaran & tabungan' : tipe === 'tabungan' ? 'Total tabungan' : 'Total pengeluaran'}
-      total={transactionData.data ? totals.pengeluaran + totals.tabungan : null} period={periodLabels[filters.rentang] || 'Hasil filter'} count={filtered.length} sticker="/stickers/stitchblue3.png" />
+      total={transactionData.data ? totals.pengeluaran + totals.tabungan : null} period={periodLabels[filters.rentang] || 'Hasil filter'} count={filtered.length} sticker="/stickers/stitchblue3.png" activity="shopping" />
     <div className="ledger-segments" aria-label="Jenis transaksi">
       {(['semua', 'pengeluaran', 'tabungan'] as const).map(value => <button type="button" key={value} aria-pressed={tipe === value} onClick={() => update('tipe', value)}>
         {{ semua: 'Semua', pengeluaran: 'Pengeluaran', tabungan: 'Tabungan' }[value]}</button>)}

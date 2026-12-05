@@ -5,7 +5,7 @@ import type { Transaction } from '@prisma/client';
 import { getSpendingSummary } from '../lib/transaction-filters';
 import Image from './FestiveImage';
 import { ChristmasTrim, ChristmasTree, ChristmasOrnaments, ChristmasCardIllustration } from './ChristmasDecor';
-import { StitchPeek } from './StitchMotion';
+import StitchActivity from './StitchActivity';
 import StitchHanging from './StitchHanging';
 import { 
   FiChevronLeft, 
@@ -92,11 +92,11 @@ export default function SpendingAnalysis({ transactions }: SpendingAnalysisProps
   return (
     <div className="space-y-4">
       {/* Judul Bagian */}
-      <div className="spending-heading px-1">
+      <div className="spending-heading has-stitch-activity px-1">
         <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
           Spending Analysis
         </h2>
-        <StitchPeek />
+        <StitchActivity activity="cozy" placement="heading" />
       </div>
 
       {/* 1. Pill Filter Siapa (All | Puskasw | Miskasw) */}
