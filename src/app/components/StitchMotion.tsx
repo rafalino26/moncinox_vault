@@ -10,8 +10,11 @@ function StitchRocket({ compact = false }: { compact?: boolean }) {
 }
 
 export function StitchSubmitRocket({ spinning }: { spinning: boolean }) {
-  return <span className={`stitch-submit-rocket${spinning ? ' is-spinning' : ''}`} aria-hidden="true">
-    <span className="stitch-submit-spinner"><span className="stitch-submit-scale"><StitchRocket compact /></span></span>
+  return <span className={`stitch-submit-rocket${spinning ? ' is-flying' : ''}`} aria-hidden="true">
+    <span className="stitch-submit-spinner">
+      {spinning && <svg className="submit-infinity-trail" viewBox="-75 -35 150 70" fill="none" focusable="false"><path d="M0 0C25-40 85-30 60 0S25 40 0 0-85-30-60 0-25 40 0 0Z" /></svg>}
+      <span className="stitch-submit-orbit"><span className="stitch-submit-scale"><StitchRocket compact /></span></span>
+    </span>
   </span>;
 }
 

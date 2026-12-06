@@ -35,12 +35,12 @@ export function useOfflineTransactions() {
 export function useTransactionHistory(transactions: Transaction[]) {
   const queue = useOfflineTransactions();
   const snapshot = useSyncExternalStore(queue.subscribe, queue.getSnapshot, queue.getServerSnapshot);
-  return useMemo(() => mergeTransactionHistory(transactions, snapshot.items), [transactions, snapshot.items]);
+  return useMemo(() => mergeTransactionHistory(transactions, snapshot.items.filter(item => !snapshot.foregroundIds.includes(item.id))), [transactions, snapshot.items, snapshot.foregroundIds]);
 }
 export function useIncomeHistory(income: Pemasukan[]) {
   const queue = useOfflineTransactions();
   const snapshot = useSyncExternalStore(queue.subscribe, queue.getSnapshot, queue.getServerSnapshot);
-  return useMemo(() => mergeIncomeHistory(income, snapshot.items), [income, snapshot.items]);
+  return useMemo(() => mergeIncomeHistory(income, snapshot.items.filter(item => !snapshot.foregroundIds.includes(item.id))), [income, snapshot.items, snapshot.foregroundIds]);
 }
 
 export function HistoryQueueError() {
@@ -130,7 +130,7 @@ export function FinanceCacheNotice() {
   const income = useSyncExternalStore(store.income.subscribe, store.income.getSnapshot, store.income.getServerSnapshot);
   const [offline, setOffline] = useState(false);
   useEffect(() => {
-    const update = () => setOffline(!navigator.onLine);
+    const update = () => { setOffline(!navigator.onLine); document.documentElement.dataset.offline = String(!navigator.onLine); };
     update();
     window.addEventListener('online', update);
     window.addEventListener('offline', update);

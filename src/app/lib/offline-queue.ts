@@ -30,11 +30,13 @@ function validStored(item: QueuedTransaction) {
 }
 
 export function createOfflineQueue(storage: Storage, send: (item: QueuedTransaction) => Promise<Delivery>, onDelivered: (item: QueuedTransaction) => Promise<unknown>, online: () => boolean) {
-  let snapshot = { items: [] as QueuedTransaction[], syncing: false, error: null as string | null, lastSynced: null as number | null, lastDelivery: null as ConfirmedDelivery | null };
+  let snapshot = { items: [] as QueuedTransaction[], foregroundIds: [] as string[], syncing: false, error: null as string | null, lastSynced: null as number | null, lastDelivery: null as ConfirmedDelivery | null };
   const serverSnapshot = snapshot;
   const listeners = new Set<() => void>();
   let running: Promise<void> | undefined;
   let addedDuringSync = false;
+  const confirmed = new Set<string>();
+  const confirmations = new Map<string, Set<() => void>>();
   const publish = (change: Partial<typeof snapshot>) => { snapshot = { ...snapshot, ...change }; listeners.forEach(listener => listener()); };
   const reload = async () => {
     try {
@@ -69,6 +71,10 @@ export function createOfflineQueue(storage: Storage, send: (item: QueuedTransact
             // Refresh committed server state before dropping the durable local receipt candidate.
             await onDelivered(item);
             await storage.remove(item.id);
+            publish({ items: snapshot.items.filter(value => value.id !== item.id) });
+            confirmed.add(item.id);
+            if (confirmed.size > 256) confirmed.delete(confirmed.values().next().value!);
+            confirmations.get(item.id)?.forEach(notify => notify());
             delivered = true;
             lastDelivery = { id: item.id, kind: item.kind || 'create', tipe: item.transaction.tipe, count: ++deliveredCount };
           } else {
@@ -93,6 +99,34 @@ export function createOfflineQueue(storage: Storage, send: (item: QueuedTransact
     getSnapshot: () => snapshot, getServerSnapshot: () => serverSnapshot,
     subscribe: (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; },
     reload, sync,
+    async flush(id: string): Promise<boolean> {
+      if (confirmed.has(id)) return true;
+      if (!online()) return false;
+      let done = false;
+      let resolveConfirmed!: () => void;
+      const confirmation = new Promise<void>(resolve => { resolveConfirmed = resolve; });
+      const notify = () => { done = true; resolveConfirmed(); };
+      const watchers = confirmations.get(id) || new Set<() => void>();
+      watchers.add(notify); confirmations.set(id, watchers);
+      publish({ foregroundIds: [...new Set([...snapshot.foregroundIds, id])] });
+      try {
+        while (online()) {
+          await Promise.race([sync(), confirmation]);
+          if (done || confirmed.has(id)) return true;
+          if (!online()) return false;
+          const item = snapshot.items.find(value => value.id === id);
+          if (item && item.state !== 'blocked' && !snapshot.error && snapshot.syncing && running) continue;
+          if (snapshot.error || !item || item.state === 'blocked' || item.attempted !== false) {
+            throw Error(item?.error || snapshot.error || 'Server belum mengonfirmasi catatan ini.');
+          }
+          // A draft added during another batch is picked up by the following pass.
+        }
+        return false;
+      } finally {
+        watchers.delete(notify); if (!watchers.size) confirmations.delete(id);
+        publish({ foregroundIds: snapshot.foregroundIds.filter(value => value !== id) });
+      }
+    },
     async resolveConflict(id: string, fresh: PendingInput, expectedRevision: number | undefined) {
       assertAppWritable();
       const expected = normalizePending(fresh);

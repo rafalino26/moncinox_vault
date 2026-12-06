@@ -17,6 +17,7 @@ import LedgerFilters, { useLedgerQuery } from '@/app/components/ledger/LedgerFil
 import LedgerSelect from '@/app/components/ledger/LedgerSelect';
 import { filterIncome, incomeEntries, personName, rupiah, periodLabels } from '@/app/lib/ledger';
 import { calendarDateKey, calendarDateLabel } from '@/app/lib/dates';
+import { useQueuedFormSave } from '@/app/components/useQueuedFormSave';
 import { StitchLoading } from '@/app/components/StitchMotion';
 
 const LedgerChart = dynamic(() => import('@/app/components/ledger/LedgerChart'), { ssr: false,
@@ -25,6 +26,7 @@ const LedgerChart = dynamic(() => import('@/app/components/ledger/LedgerChart'),
 export default function PemasukanClientView() {
   const incomeData = useIncomeData();
   const queue = useOfflineTransactions();
+  const deleting = useQueuedFormSave();
   const history = useIncomeHistory(incomeData.data ?? []);
   const { filters, update } = useLedgerQuery();
   const view = useSearchParams().get('view') || 'tabel';
@@ -46,8 +48,7 @@ export default function PemasukanClientView() {
   const handleDelete = async () => {
     if (!itemToDelete) return;
     setMutationError(null);
-    await queue.enqueue(incomeInput(itemToDelete), 'income-delete', { id: itemToDelete.id, expected: incomeInput(itemToDelete) });
-    void queue.sync();
+    await deleting.save(incomeInput(itemToDelete), () => queue.enqueue(incomeInput(itemToDelete), 'income-delete', { id: itemToDelete.id, expected: incomeInput(itemToDelete) }));
     setItemToDelete(null);
   };
   if (incomeData.isLoading && !incomeData.error) return <StitchLoading centered />;
@@ -80,6 +81,6 @@ export default function PemasukanClientView() {
     </section>
     {addPerson && <AddUangSakuModal person={addPerson} personName={personName(addPerson)} onClose={() => setAddPerson(null)} />}
     {itemToEdit && <EditTransactionModal income transaction={{ ...itemToEdit, tipe: 'pengeluaran', tanggal: itemToEdit.createdAt, keterangan: 'Uang saku' }} onClose={() => setItemToEdit(null)} onSuccess={() => setItemToEdit(null)} />}
-    {itemToDelete && <ConfirmationModal allowOffline tone="violet" title="Hapus pemasukan?" message={`Hapus uang saku ${personName(itemToDelete.sumber)} sebesar ${rupiah(itemToDelete.jumlah)}?`} onConfirm={handleDelete} onCancel={() => setItemToDelete(null)} />}
+    {itemToDelete && <ConfirmationModal allowOffline tone="violet" title="Hapus pemasukan?" message={`Hapus uang saku ${personName(itemToDelete.sumber)} sebesar ${rupiah(itemToDelete.jumlah)}?`} onConfirm={handleDelete} onCancel={() => { deleting.reset(); setItemToDelete(null); }} />}
   </div>;
 }

@@ -18,6 +18,41 @@ function storage(initial = []) {
 }
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
+test('foreground flush waits for server confirmation and refresh, hiding only its own draft', async () => {
+  let sendDone; let refreshDone;
+  const sent = new Promise(resolve => { sendDone = resolve; });
+  const refreshed = new Promise(resolve => { refreshDone = resolve; });
+  const disk = storage();
+  const queue = createOfflineQueue(disk, async () => { await sent; return { ok: true }; }, async () => { await refreshed; }, () => true);
+  const item = await queue.enqueue(input); let finished = false;
+  const saving = queue.flush(item.id).then(value => { finished = true; return value; });
+  await tick(); assert.equal(finished, false); assert.deepEqual(queue.getSnapshot().foregroundIds, [item.id]);
+  sendDone(); await tick(); assert.equal(finished, false); assert.equal(disk.items.size, 1);
+  refreshDone(); assert.equal(await saving, true); assert.equal(disk.items.size, 0);
+  assert.deepEqual(queue.getSnapshot().foregroundIds, []);
+  assert.equal(await queue.flush(item.id), true);
+});
+
+test('foreground failures retain the receipt and retry the same delivery ID; offline flush never sends', async () => {
+  const disk = storage(); const ids = []; let online = false; let fail = true;
+  const queue = createOfflineQueue(disk, async item => { ids.push(item.id); return fail ? { ok: false, retryable: true, error: 'Lost response' } : { ok: true }; }, async () => {}, () => online);
+  const item = await queue.enqueue(input);
+  assert.equal(await queue.flush(item.id), false); assert.equal(ids.length, 0);
+  online = true; await assert.rejects(queue.flush(item.id), /Lost response/);
+  assert.equal(disk.items.size, 1); assert.deepEqual(queue.getSnapshot().foregroundIds, []);
+  fail = false; assert.equal(await queue.flush(item.id), true); assert.deepEqual(ids, [item.id, item.id]);
+});
+
+test('foreground flush follows a draft added during an active batch and never acknowledges canceled data', async () => {
+  let release; const gate = new Promise(resolve => { release = resolve; }); const disk = storage();
+  const queue = createOfflineQueue(disk, async () => { await gate; return { ok: true }; }, async () => {}, () => true);
+  await queue.enqueue(input); const running = queue.sync(); await tick();
+  const later = await queue.enqueue({ ...input, keterangan: 'Later' }); const waiting = queue.flush(later.id);
+  release(); assert.equal(await waiting, true); await running; await queue.sync();
+  const canceled = await queue.enqueue(input); await queue.cancel(canceled.id, 1);
+  await assert.rejects(queue.flush(canceled.id), /belum mengonfirmasi/);
+});
+
 test('success metadata appears only after confirmation, committed refresh and durable acknowledgement', async () => {
   const disk = storage(); let online = false; let outcome = 'reject'; let refresh = false; let ack = false;
   const remove = disk.remove;

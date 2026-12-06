@@ -19,6 +19,7 @@ import ComparisonTable from '../pengeluaran/components/ComparisonTable';
 import ConfirmationModal from './ConfirmationModal';
 import ComparisonDetailModal from '../pengeluaran/components/ComparisonDetailModal';
 import EditTransactionModal from './EditTransactionModal';
+import { useQueuedFormSave } from './useQueuedFormSave';
 import { StitchLoading } from './StitchMotion';
 
 const LedgerChart = dynamic(() => import('./ledger/LedgerChart'), { ssr: false,
@@ -28,6 +29,7 @@ export default function TransactionView() {
   const transactionData = useTransactionsData();
   const history = useTransactionHistory(transactionData.data ?? []);
   const queue = useOfflineTransactions();
+  const deleting = useQueuedFormSave();
   const { filters, update, tipe } = useLedgerQuery();
   const searchParams = useSearchParams();
   const view = searchParams.get('view') || 'tabel';
@@ -57,8 +59,7 @@ export default function TransactionView() {
   const handleConfirmDelete = async () => {
     if (!transactionToDelete) return;
     setMutationError(null);
-    await queue.enqueue(transactionInput(transactionToDelete), 'delete', { id: transactionToDelete.id, expected: transactionInput(transactionToDelete) });
-    void queue.sync();
+    await deleting.save(transactionInput(transactionToDelete), () => queue.enqueue(transactionInput(transactionToDelete), 'delete', { id: transactionToDelete.id, expected: transactionInput(transactionToDelete) }));
     setTransactionToDelete(null);
   };
   const count = view === 'perbandingan' ? comparison.length : historyRows.length;
@@ -86,7 +87,7 @@ export default function TransactionView() {
         {count > visibleCount && <button type="button" className="ledger-load-more" onClick={() => setVisibleCount(value => value + 50)}>Lihat lebih banyak · {Math.min(visibleCount, count)} dari {count}</button>}
       </>)}
     </section>
-    {transactionToDelete && <ConfirmationModal allowOffline tone="violet" title="Hapus transaksi?" message={`Hapus “${transactionToDelete.keterangan}”?`} onConfirm={handleConfirmDelete} onCancel={() => setTransactionToDelete(null)} />}
+    {transactionToDelete && <ConfirmationModal allowOffline tone="violet" title="Hapus transaksi?" message={`Hapus “${transactionToDelete.keterangan}”?`} onConfirm={handleConfirmDelete} onCancel={() => { deleting.reset(); setTransactionToDelete(null); }} />}
     {transactionToEdit && <EditTransactionModal transaction={transactionToEdit} onClose={() => setTransactionToEdit(null)} onSuccess={() => setTransactionToEdit(null)} />}
     {detailDate && <ComparisonDetailModal date={calendarDateLabel(detailDate)} transactions={filtered.filter(transaction => calendarDateKey(transaction.tanggal) === detailDate)} onClose={() => setDetailDate(null)} />}
   </div>;

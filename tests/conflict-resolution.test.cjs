@@ -40,6 +40,7 @@ test('deleted server records cannot be overwritten and keeping server data only 
 test('income edit uses the existing form and preserves the precise timestamp when only amount/owner changes', async () => {
   const calls = [];
   const Edit = load('src/app/components/EditTransactionModal.tsx', {
+    './useQueuedFormSave': { useQueuedFormSave: () => ({ save: async (_input, stage) => stage(), retryOnly: false }) },
     './TransactionCompose': () => null, './WalletContext': { useOfflineTransactions: () => ({ enqueue: async (...args) => calls.push(args), sync: () => {} }) },
   }).default;
   const transaction = { ...input, id: 'income-record', tanggal: new Date(input.tanggal), createdAt: new Date(input.tanggal) };

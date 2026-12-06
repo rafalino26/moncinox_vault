@@ -18,10 +18,11 @@ interface ComposeProps {
   subtitle?: string;
   submitLabel?: string;
   income?: boolean;
+  retryOnly?: boolean;
   incomeDetails?: boolean;
 }
 
-export default function TransactionCompose({ onClose, onSave, initial, title = 'Catat transaksi', subtitle = 'beli apa hari iniww', submitLabel = 'Simpan catatan', income = false, incomeDetails = false }: ComposeProps) {
+export default function TransactionCompose({ onClose, onSave, initial, title = 'Catat transaksi', subtitle = 'beli apa hari iniww', submitLabel = 'Simpan catatan', income = false, incomeDetails = false, retryOnly = false }: ComposeProps) {
   const formId = useId();
   const [displayValue, setDisplayValue] = useState(initial ? new Intl.NumberFormat('id-ID').format(initial.jumlah) : '');
   const [realValue, setRealValue] = useState(initial ? String(initial.jumlah) : '');
@@ -95,10 +96,10 @@ export default function TransactionCompose({ onClose, onSave, initial, title = '
             <div className="compose-amount">
               <ChristmasCardIllustration variant="snowman" className="christmas-amount-art" />
               <div><span aria-hidden="true">Rp</span><input id={`${formId}-amount`} aria-label="Jumlah transaksi dalam rupiah" type="text" inputMode="numeric" placeholder="0" value={displayValue}
-                onChange={handleAmountChange} disabled={isSubmitting} aria-describedby={errorMessage ? `${formId}-error` : undefined} autoFocus required /></div>
+                onChange={handleAmountChange} disabled={isSubmitting || retryOnly} aria-describedby={errorMessage ? `${formId}-error` : undefined} autoFocus required /></div>
             </div>
 
-            {!income && <fieldset className="compose-group" disabled={isSubmitting}>
+            {!income && <fieldset className="compose-group" disabled={isSubmitting || retryOnly}>
               <legend>Jenis transaksi</legend>
               <div className="compose-choices">
                 <button type="button" className="compose-kind" aria-pressed={tipe === 'pengeluaran'} onClick={() => setTipe('pengeluaran')}>
@@ -112,7 +113,7 @@ export default function TransactionCompose({ onClose, onSave, initial, title = '
               </div>
             </fieldset>}
 
-            {(!income || incomeDetails) && <fieldset className="compose-group" disabled={isSubmitting}>
+            {(!income || incomeDetails) && <fieldset className="compose-group" disabled={isSubmitting || retryOnly}>
               <legend>{income ? 'Penerima pemasukan' : 'Sumber saldo'}</legend>
               <div className="compose-choices">
                 {([{ value: 'Saya', name: 'Puskasw', person: 'Rafa', avatar: '/rafa.png' },
@@ -129,11 +130,11 @@ export default function TransactionCompose({ onClose, onSave, initial, title = '
             {!income && <label className="compose-field" htmlFor={`${formId}-note`}><span>Keterangan</span>
               <ChristmasFieldDecoration />
               <input id={`${formId}-note`} type="text" placeholder={tipe === 'tabungan' ? 'Misalnya, tabungan liburan...' : 'Misalnya, makan bareng atau kopi sore...'}
-                value={keterangan} onChange={event => setKeterangan(event.target.value)} disabled={isSubmitting} required={tipe !== 'tabungan'} maxLength={1000} />
+                value={keterangan} onChange={event => setKeterangan(event.target.value)} disabled={isSubmitting || retryOnly} required={tipe !== 'tabungan'} maxLength={1000} />
             </label>}
             {(!income || incomeDetails) && <label className="compose-field" htmlFor={`${formId}-date`}><span><FiCalendar aria-hidden="true" />Tanggal catatan</span>
               <ChristmasFieldDecoration variant="bell" />
-              <input id={`${formId}-date`} type="date" value={tanggal} onChange={event => setTanggal(event.target.value)} disabled={isSubmitting} required />
+              <input id={`${formId}-date`} type="date" value={tanggal} onChange={event => setTanggal(event.target.value)} disabled={isSubmitting || retryOnly} required />
             </label>}
           </div>
           <footer className="compose-footer">

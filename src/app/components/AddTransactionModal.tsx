@@ -2,11 +2,10 @@
 
 import TransactionCompose from './TransactionCompose';
 import { useOfflineTransactions } from './WalletContext';
+import { useQueuedFormSave } from './useQueuedFormSave';
 
 export default function AddTransactionModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const queue = useOfflineTransactions();
-  return isOpen ? <TransactionCompose onClose={onClose} onSave={async input => {
-    await queue.enqueue(input);
-    void queue.sync();
-  }} /> : null;
+  const saving = useQueuedFormSave();
+  return isOpen ? <TransactionCompose retryOnly={saving.retryOnly} onClose={onClose} onSave={input => saving.save(input, () => queue.enqueue(input))} /> : null;
 }
