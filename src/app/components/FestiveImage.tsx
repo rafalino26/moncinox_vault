@@ -1,5 +1,6 @@
 import Image, { type ImageProps } from 'next/image';
 import type { CSSProperties } from 'react';
+import NailongImage from './NailongImage';
 import { SantaHat } from './ChristmasDecor';
 
 const nailongAssets: Record<string, string> = {
@@ -31,7 +32,7 @@ export default function FestiveImage({ className = '', style, ...props }: ImageP
     '--sticker-width': `${props.width}px`, '--sticker-height': `${props.height}px`, ...style,
   } as CSSProperties}>
     <Image {...props} className="stitch-character-image" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
-    <Image {...props} src={className.includes('activity-cozy-image') ? '/nailong/sticker-headphone.webp' : nailongAssets[String(props.src).split('/').pop()!]} alt={props.alt ? 'Nailong' : ''} loading="eager" unoptimized className="nailong-character-image" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+    <NailongImage {...props} src={className.includes('activity-cozy-image') ? '/nailong/sticker-headphone.webp' : nailongAssets[String(props.src).split('/').pop()!]} alt={props.alt ? 'Nailong' : ''} loading="eager" unoptimized className="nailong-character-image" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
     <svg className="festive-sticker-hats" viewBox={`0 0 ${asset.box.join(' ')}`} aria-hidden="true" focusable="false">
       {asset.caps.map(([x, y, width, angle = 0], index) => <g key={index} transform={`translate(${x} ${y}) rotate(${angle} ${width / 2} ${width * .7}) scale(${width / 100})`}><SantaHat /></g>)}
     </svg>

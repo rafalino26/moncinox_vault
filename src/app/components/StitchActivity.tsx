@@ -74,7 +74,7 @@ function GiftScene() {
 
 export default function StitchActivity({ activity, placement = 'hero' }: { activity: StitchActivityKind; placement?: 'hero' | 'heading' }) {
   const { preference } = useTheme();
-  const activityLabel = preference.theme === 'nailong' ? labels[activity].replace('Stitch dan Angel', 'Nailong dan temannya').replace('Stitch', 'Nailong') : labels[activity];
+  const activityLabel = preference.theme.startsWith('nailong') ? labels[activity].replace('Stitch dan Angel', 'Nailong dan temannya').replace('Stitch', 'Nailong') : labels[activity];
   const root = useRef<HTMLButtonElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [playing, setPlaying] = useState(false);

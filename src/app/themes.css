@@ -57,8 +57,8 @@ html[data-color-mode="dark"] .glass-nav::before { opacity: .25; }
 html[data-color-mode="dark"] .christmas-modal-snow .christmas-flake { opacity: .28; }
 
 /* One attribute switches every seasonal element, including hats inside form portals. */
-html:not([data-theme="christmas"]) :is(.christmas-scene, .christmas-modal-snow, .christmas-trim, .christmas-tree, .christmas-ornaments, .christmas-card-art, .christmas-field-decoration, .festive-sticker-hats) { display: none; }
-html:not([data-theme="christmas"]) .transaction-compose :is(.compose-kind, .compose-person)::after { display: none; }
+html:not([data-theme="christmas"]):not([data-theme="nailong-christmas"]) :is(.christmas-scene, .christmas-modal-snow, .christmas-trim, .christmas-tree, .christmas-ornaments, .christmas-card-art, .christmas-field-decoration, .festive-sticker-hats) { display: none; }
+html:not([data-theme="christmas"]):not([data-theme="nailong-christmas"]) .transaction-compose :is(.compose-kind, .compose-person)::after { display: none; }
 
 .theme-trigger, .theme-close { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; border-radius: 14px; background: var(--night-surface, #ffffff99); border: 1px solid var(--night-line, #e5d5f2); color: var(--night-muted, #795099); cursor: pointer; }
 .theme-trigger svg { width: 17px; height: 17px; }

@@ -10,7 +10,7 @@ ChartJS.register(CategoryScale, LinearScale, BarElement, ArcElement, Tooltip, Le
 
 export default function LedgerChart({ entries, income = false }: { entries: LedgerEntry[]; income?: boolean }) {
   const { colorMode, preference } = useTheme();
-  const nailong = preference.theme === 'nailong';
+  const nailong = preference.theme.startsWith('nailong');
   const dark = colorMode === 'dark';
   const colors = nailong ? ['#c39a48', '#e6c782', '#96733a'] : dark ? ['#b99ade', '#9471ba', '#dac6ed'] : ['#7650bd', '#b8a0e1', '#ded2f0'];
   const tickColor = nailong ? dark ? '#dcc7a0' : '#887247' : dark ? '#c3afd6' : '#81708e';

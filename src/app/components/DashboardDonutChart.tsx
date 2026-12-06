@@ -13,7 +13,7 @@ interface DonutChartProps {
 
 export default function DashboardDonutChart({ pemasukan, pengeluaran }: DonutChartProps) {
     const { colorMode, preference } = useTheme();
-    const nailong = preference.theme === 'nailong';
+    const nailong = preference.theme.startsWith('nailong');
     const ink = nailong ? colorMode === 'dark' ? '#dcc7a0' : '#887247' : colorMode === 'dark' ? '#c3afd6' : '#666';
     const data = {
         labels: ['Tabungan', 'Pengeluaran'],

@@ -4,7 +4,7 @@ import { useState, useMemo } from 'react';
 import type { Transaction } from '@prisma/client';
 import { getSpendingSummary } from '../lib/transaction-filters';
 import Image from './FestiveImage';
-import NextImage from 'next/image';
+import NextImage from './NailongImage';
 import { ChristmasTrim, ChristmasTree, ChristmasOrnaments, ChristmasCardIllustration } from './ChristmasDecor';
 import StitchActivity from './StitchActivity';
 import StitchHanging from './StitchHanging';

@@ -11,7 +11,7 @@ ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip);
 
 export default function TrendChart({ data }: { data: Transaction[] }) {
     const { colorMode, preference } = useTheme();
-    const nailong = preference.theme === 'nailong';
+    const nailong = preference.theme.startsWith('nailong');
     const ink = nailong ? colorMode === 'dark' ? '#dcc7a0' : '#887247' : colorMode === 'dark' ? '#c3afd6' : '#666';
     const grid = nailong ? '#a88a4c33' : colorMode === 'dark' ? '#60497366' : '#0000001a';
     // Proses data: kelompokkan pengeluaran per hari
