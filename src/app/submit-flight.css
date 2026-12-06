@@ -1,30 +1,19 @@
-.stitch-submit-orbit { position: absolute; inset: 0; }
-.stitch-submit-rocket.is-flying .stitch-submit-spinner { animation: submit-lift 550ms cubic-bezier(.2,.65,.25,1) both; }
-.stitch-submit-rocket.is-flying .stitch-submit-orbit { animation: submit-eight 2400ms 550ms linear infinite; }
-.stitch-submit-rocket.is-flying .stitch-rocket-flame { opacity: .7; }
-.submit-infinity-trail { position: absolute; width: 150px; height: 70px; left: -59px; top: -18px; opacity: 0; animation: submit-trail 550ms 550ms ease-out forwards; }
-.submit-infinity-trail path { stroke: var(--night-accent, #b295ce); stroke-width: 1; stroke-dasharray: 2 5; opacity: .4; }
+ .stitch-submit-orbit { position: absolute; inset: 0; }
+.stitch-submit-rocket.is-flying .stitch-submit-spinner { visibility: hidden; animation: none; }
+.submit-flight-screen { position: fixed; inset: 0; z-index: 80; pointer-events: none; overflow: hidden; }
+.submit-screen-launch { position: absolute; width: 48px; height: 64px; margin-left: -24px; margin-top: -32px; animation: submit-screen-takeoff 550ms cubic-bezier(.2,.65,.25,1) both; }
+.submit-screen-orbit { position: absolute; inset: 0; transform-origin: 50% 50%; }
+.submit-screen-model { position: absolute; top: 0; left: 3px; width: 88px; height: 128px; transform: scale(.48); transform-origin: 0 0; }
+.submit-screen-model .stitch-rocket { animation: none; }
+.submit-screen-model .stitch-rocket-flame { opacity: .75; }
 .transaction-compose .compose-submit:disabled { opacity: 1; cursor: wait; }
-@keyframes submit-lift { from { transform: translate(0, 0) scale(1); } to { transform: translate(50px, -115px) scale(1.6); } }
-@keyframes submit-trail { to { opacity: 1; } }
-@keyframes submit-eight {
-  0%, 50%, 100% { transform: translate(0, 0) rotate(0); }
-  8.33% { transform: translate(30px, -22px) rotate(20deg); }
-  16.67% { transform: translate(52px, -22px) rotate(30deg); }
-  25% { transform: translate(60px, 0) rotate(0); }
-  33.33% { transform: translate(52px, 22px) rotate(-25deg); }
-  41.67% { transform: translate(30px, 22px) rotate(-20deg); }
-  58.33% { transform: translate(-30px, -22px) rotate(-20deg); }
-  66.67% { transform: translate(-52px, -22px) rotate(-30deg); }
-  75% { transform: translate(-60px, 0) rotate(0); }
-  83.33% { transform: translate(-52px, 22px) rotate(25deg); }
-  91.67% { transform: translate(-30px, 22px) rotate(20deg); }
-}
+@keyframes submit-screen-takeoff { from { transform: translate(var(--launch-dx), var(--launch-dy)) scale(.6); } to { transform: translate(0, 0) scale(1); } }
 /* An online retry remains visibly pending without borrowing the offline black-card style. */
 html:not([data-offline="true"]) .history-pending { background: var(--night-surface, #fffaff); border: 1px dashed var(--night-line, #d5bde7); color: var(--night-ink, #674087); }
 html:not([data-offline="true"]) .history-pending :is(p, h3, .ledger-amount, .ledger-tag, .history-sync-status, .history-local-actions button, .history-sync-error) { color: var(--night-ink, #79578d); }
 html:not([data-offline="true"]) .history-pending :is(.history-item-icon, .ledger-row-icon) { background: var(--night-soft, #f2e8fb); color: var(--night-accent, #9569b4); }
+
 @media (prefers-reduced-motion: reduce) {
-  .stitch-submit-rocket.is-flying :is(.stitch-submit-spinner, .stitch-submit-orbit) { animation: none; transform: none; }
-  .submit-infinity-trail { display: none; }
+  .submit-flight-screen { display: none; }
+  .stitch-submit-rocket.is-flying .stitch-submit-spinner { visibility: visible; }
 }

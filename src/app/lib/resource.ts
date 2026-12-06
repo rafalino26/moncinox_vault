@@ -86,7 +86,7 @@ export function createResource<T>(fetcher: () => Promise<T>, staleMs = 30_000, p
       revision++;
       if (snapshot.data !== undefined) {
         updatedAt = Date.now();
-        publish({ ...snapshot, data: update(snapshot.data), error: null, lastUpdated: updatedAt });
+        publish({ ...snapshot, data: update(snapshot.data), error: null, lastUpdated: updatedAt, fromCache: false });
         persist();
       }
     },

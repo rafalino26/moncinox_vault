@@ -1,5 +1,8 @@
+'use client';
+
 import Image from './FestiveImage';
-import type { ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 
 function StitchRocket({ compact = false }: { compact?: boolean }) {
   return <div className="stitch-rocket">
@@ -9,12 +12,69 @@ function StitchRocket({ compact = false }: { compact?: boolean }) {
   </div>;
 }
 
+function ScreenFlight({ start }: { start: { x: number; y: number } }) {
+  const orbit = useRef<HTMLSpanElement>(null);
+  const stage = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const element = orbit.current;
+    const root = stage.current;
+    if (!element || !root || !element.animate) return;
+    let animations: Animation[] = [];
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const layout = () => {
+      animations.forEach(animation => animation.cancel());
+      if (motion.matches) return;
+      const viewport = window.visualViewport;
+      const width = viewport?.width || window.innerWidth;
+      const height = viewport?.height || window.innerHeight;
+      const x = (viewport?.offsetLeft || 0) + width / 2;
+      const y = (viewport?.offsetTop || 0) + height * .44;
+      const a = Math.min(width * .28, 230), b = Math.min(height * .24, 190);
+      root.style.left = `${x}px`; root.style.top = `${y}px`;
+      root.style.setProperty('--launch-dx', `${start.x - x}px`);
+      root.style.setProperty('--launch-dy', `${start.y - y}px`);
+      let previous = Math.atan2(b, 2 * a) * 180 / Math.PI + 90;
+      const initial = previous;
+      const frames = Array.from({ length: 49 }, (_, index) => {
+        const t = index / 48 * 2 * Math.PI;
+        let angle = Math.atan2(b * Math.cos(t), 2 * a * Math.cos(2 * t)) * 180 / Math.PI + 90;
+        while (angle - previous > 180) angle -= 360;
+        while (angle - previous < -180) angle += 360;
+        previous = angle;
+        return { transform: `translate(${a * Math.sin(2 * t)}px, ${b * Math.sin(t)}px) rotate(${angle}deg)` };
+      });
+      animations = [
+        element.animate([{ transform: 'rotate(0deg)' }, { transform: `rotate(${initial}deg)` }], { duration: 550, fill: 'forwards', easing: 'ease-in-out' }),
+        element.animate(frames, { duration: 3600, delay: 550, iterations: Infinity, easing: 'linear' }),
+      ];
+    };
+    const visibility = () => animations.forEach(animation => document.hidden ? animation.pause() : animation.play());
+    layout(); window.addEventListener('resize', layout); motion.addEventListener('change', layout); document.addEventListener('visibilitychange', visibility);
+    return () => { animations.forEach(animation => animation.cancel()); window.removeEventListener('resize', layout); motion.removeEventListener('change', layout); document.removeEventListener('visibilitychange', visibility); };
+  }, [start]);
+  return <span className="submit-flight-screen" aria-hidden="true"><span ref={stage} className="submit-screen-launch" style={{ '--launch-dx': '0px', '--launch-dy': '0px' } as CSSProperties}>
+    <span ref={orbit} className="submit-screen-orbit"><span className="submit-screen-model"><StitchRocket /></span></span>
+  </span></span>;
+}
+
 export function StitchSubmitRocket({ spinning }: { spinning: boolean }) {
-  return <span className={`stitch-submit-rocket${spinning ? ' is-flying' : ''}`} aria-hidden="true">
+  const anchor = useRef<HTMLSpanElement>(null);
+  const [start, setStart] = useState<{ x: number; y: number } | null>(null);
+  useEffect(() => {
+    if (!spinning) { setStart(null); return; }
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => {
+      const rect = anchor.current?.getBoundingClientRect();
+      setStart(!motion.matches && rect ? { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 } : null);
+    };
+    update(); motion.addEventListener('change', update);
+    return () => motion.removeEventListener('change', update);
+  }, [spinning]);
+  return <span ref={anchor} className={`stitch-submit-rocket${spinning ? ' is-flying' : ''}`} aria-hidden="true">
     <span className="stitch-submit-spinner">
-      {spinning && <svg className="submit-infinity-trail" viewBox="-75 -35 150 70" fill="none" focusable="false"><path d="M0 0C25-40 85-30 60 0S25 40 0 0-85-30-60 0-25 40 0 0Z" /></svg>}
       <span className="stitch-submit-orbit"><span className="stitch-submit-scale"><StitchRocket compact /></span></span>
     </span>
+    {spinning && start && createPortal(<ScreenFlight start={start} />, document.body)}
   </span>;
 }
 

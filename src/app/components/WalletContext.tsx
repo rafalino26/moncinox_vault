@@ -12,6 +12,7 @@ import { mergeTransactionHistory, mergeIncomeHistory } from '../lib/transaction-
 import { usePathname } from 'next/navigation';
 import { isAppUpdating } from '../lib/app-update-gate';
 import { deliveryFeedback } from '../lib/success-feedback';
+import { applyCommittedMutation } from '../lib/committed-mutation';
 
 export type { WalletsState } from '../lib/wallet-state';
 
@@ -75,10 +76,15 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       const body = await response.json();
       // A redirected/proxy HTML response or malformed success must never acknowledge the queue.
       const ok = response.ok && body.id === item.id && [200, 201].includes(body.status);
-      return { ok, retryable: response.status !== 400 && response.status !== 409, rejected: response.status === 409 && body.code === 'CONFLICT', error: body.error || 'Server belum mengonfirmasi pengiriman.' };
+      return { ok, committed: ok ? body.committed : undefined, retryable: response.status !== 400 && response.status !== 409, rejected: response.status === 409 && body.code === 'CONFLICT', error: body.error || 'Server belum mengonfirmasi pengiriman.' };
     } finally { clearTimeout(timeout); }
-  }, async item => {
+  }, async (item, result) => {
     const history = item.kind?.startsWith('income') ? store.income : store.transactions;
+    if (applyCommittedMutation(store, item, result?.committed)) {
+      // The receipt and exact balances are committed already. Revalidation must not hold the form open.
+      void Promise.all([store.wallets.refreshAfterWrite(), history.refreshAfterWrite()]).catch(() => {});
+      return;
+    }
     await Promise.all([store.wallets.refreshAfterWrite(), history.refreshAfterWrite()]);
     if (store.wallets.getSnapshot().error || history.getSnapshot().error) throw Error('Refresh belum berhasil');
   }, () => navigator.onLine !== false && !isAppUpdating()));

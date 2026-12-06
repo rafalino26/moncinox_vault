@@ -9,7 +9,7 @@ export type QueuedTransaction = { id: string; transaction: PendingInput; created
   kind?: MutationKind; target?: MutationTarget; targetKey?: string; rejected?: boolean };
 type Storage = { list(): Promise<QueuedTransaction[]>; add(item: QueuedTransaction): Promise<unknown>; put(item: QueuedTransaction): Promise<unknown>; remove(id: string): Promise<unknown>;
   change(id: string, update: (item: QueuedTransaction | undefined) => QueuedTransaction | null | undefined): Promise<QueuedTransaction | null | undefined> };
-type Delivery = { ok: boolean; retryable: boolean; error?: string; rejected?: boolean };
+type Delivery = { ok: boolean; retryable: boolean; error?: string; rejected?: boolean; committed?: unknown };
 function normalizePending(input: unknown): PendingInput | null {
   if (!input || typeof input !== 'object') return null;
   const data = input as Partial<PendingInput>;
@@ -29,7 +29,7 @@ function validStored(item: QueuedTransaction) {
     (item.error === undefined || typeof item.error === 'string') && normalizePending(item.transaction) !== null;
 }
 
-export function createOfflineQueue(storage: Storage, send: (item: QueuedTransaction) => Promise<Delivery>, onDelivered: (item: QueuedTransaction) => Promise<unknown>, online: () => boolean) {
+export function createOfflineQueue(storage: Storage, send: (item: QueuedTransaction) => Promise<Delivery>, onDelivered: (item: QueuedTransaction, result?: Delivery) => Promise<unknown>, online: () => boolean) {
   let snapshot = { items: [] as QueuedTransaction[], foregroundIds: [] as string[], syncing: false, error: null as string | null, lastSynced: null as number | null, lastDelivery: null as ConfirmedDelivery | null };
   const serverSnapshot = snapshot;
   const listeners = new Set<() => void>();
@@ -69,7 +69,7 @@ export function createOfflineQueue(storage: Storage, send: (item: QueuedTransact
           catch { result = { ok: false, retryable: true, error: 'Koneksi terputus. Akan dicoba lagi dengan ID yang sama.' }; }
           if (result.ok) {
             // Refresh committed server state before dropping the durable local receipt candidate.
-            await onDelivered(item);
+            await onDelivered(item, result);
             await storage.remove(item.id);
             publish({ items: snapshot.items.filter(value => value.id !== item.id) });
             confirmed.add(item.id);
@@ -79,7 +79,7 @@ export function createOfflineQueue(storage: Storage, send: (item: QueuedTransact
             lastDelivery = { id: item.id, kind: item.kind || 'create', tipe: item.transaction.tipe, count: ++deliveredCount };
           } else {
             await storage.put({ ...item, state: result.retryable ? 'waiting' : 'blocked', rejected: result.rejected === true, error: result.error || 'Pengiriman belum berhasil.' });
-            if (result.rejected) await onDelivered(item); // Refresh external changes without discarding the rejected local proposal.
+            if (result.rejected) await onDelivered(item, result); // Refresh external changes without discarding the rejected local proposal.
             if (result.retryable) break;
           }
         }

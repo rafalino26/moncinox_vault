@@ -32,7 +32,7 @@ function server() {
           update: async ({ where, data }) => { const next = { ...draft.income.get(where.id), ...data }; draft.income.set(where.id, next); return next; },
           delete: async ({ where }) => { const row = draft.income.get(where.id); draft.income.delete(where.id); return row; },
         },
-        wallet: { update: async ({ data, where }) => { const delta = data.balance.increment || -(data.balance.decrement || 0); draft.wallets[where.person] += delta; draft.balance = draft.wallets.Saya; return { balance: draft.wallets[where.person] }; } },
+        wallet: { update: async ({ data, where }) => { const delta = data.balance.increment || -(data.balance.decrement || 0); draft.wallets[where.person] += delta; draft.balance = draft.wallets.Saya; return { id: `wallet-${where.person}`, person: where.person, balance: draft.wallets[where.person] }; } },
       });
       state = draft; return result;
     });
@@ -48,6 +48,7 @@ test('same ID submitted concurrently creates one record and deducts wallet once'
   assert.equal(results.filter(result => result.status === 201).length, 1);
   assert.equal(results.filter(result => result.duplicate).length, 2);
   assert.equal(app.state().balance, 75000); assert.equal(app.state().transactions.size, 1); assert.equal(app.state().receipts.size, 1);
+  const saved=results.find(result=>result.status===201);assert.equal(saved.committed.record.id,item.id);assert.equal(saved.committed.wallets[0].balance,75000);assert.equal(saved.committed.wallets[0].person,'Saya');
 });
 
 test('income edit transfers the correct net balance, preserves retry safety and rejects stale snapshots', async () => {
@@ -90,7 +91,7 @@ test('receipt survives deletion and replay never resurrects a removed transactio
   const app = server(); const item = payload(); await app.deliver(item);
   app.state().transactions.delete(item.id); app.state().balance += item.transaction.jumlah;
   const replay = await app.deliver(item);
-  assert.equal(replay.status, 200); assert.equal(app.state().transactions.size, 0); assert.equal(app.state().balance, 100000);
+  assert.equal(replay.status, 200); assert.equal(replay.committed,undefined); assert.equal(app.state().transactions.size, 0); assert.equal(app.state().balance, 100000);
 });
 
 test('different payload under an existing ID is rejected without touching the wallet', async () => {

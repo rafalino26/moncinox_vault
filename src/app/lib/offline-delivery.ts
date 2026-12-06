@@ -1,4 +1,5 @@
 import prisma from './prisma';
+import type { Transaction, Pemasukan, Wallet } from '@prisma/client';
 import { TransactionSchema, RecordIdSchema } from './validation';
 import { z } from 'zod';
 
@@ -33,10 +34,12 @@ export async function deliverOfflineTransaction(input: unknown) {
     const deltas = new Map<string, number>();
     const delta = (person: string, value: number) => deltas.set(person, (deltas.get(person) || 0) + value);
     let recordId = id;
+    let record: Transaction | Pemasukan | null = null;
+    const wallets: Wallet[] = [];
     if (kind === 'create') {
-      await tx.transaction.create({ data: { ...data, id } }); delta(data.sumber, -data.jumlah);
+      record = await tx.transaction.create({ data: { ...data, id } }); delta(data.sumber, -data.jumlah);
     } else if (kind === 'income-create') {
-      await tx.pemasukan.create({ data: { id, jumlah: data.jumlah, sumber: data.sumber, createdAt: data.tanggal } });
+      record = await tx.pemasukan.create({ data: { id, jumlah: data.jumlah, sumber: data.sumber, createdAt: data.tanggal } });
       delta(data.sumber, data.jumlah);
     } else if (target) {
       recordId = target.id;
@@ -49,7 +52,7 @@ export async function deliverOfflineTransaction(input: unknown) {
         delta(current.sumber, -current.jumlah);
         if (kind === 'income-delete') await tx.pemasukan.delete({ where: { id: target.id } });
         else {
-          await tx.pemasukan.update({ where: { id: target.id }, data: { jumlah: data.jumlah, sumber: data.sumber, createdAt: data.tanggal } });
+          record = await tx.pemasukan.update({ where: { id: target.id }, data: { jumlah: data.jumlah, sumber: data.sumber, createdAt: data.tanggal } });
           delta(data.sumber, data.jumlah);
         }
       } else {
@@ -62,13 +65,13 @@ export async function deliverOfflineTransaction(input: unknown) {
         }
         delta(current.sumber, current.jumlah);
         if (kind === 'delete') await tx.transaction.delete({ where: { id: target.id } });
-        else { await tx.transaction.update({ where: { id: target.id }, data }); delta(data.sumber, -data.jumlah); }
+        else { record = await tx.transaction.update({ where: { id: target.id }, data }); delta(data.sumber, -data.jumlah); }
       }
     }
     for (const [person, amount] of [...deltas].sort(([a], [b]) => a.localeCompare(b))) {
-      if (amount) await tx.wallet.update({ where: { person }, data: { balance: { increment: amount } } });
+      if (amount) wallets.push(await tx.wallet.update({ where: { person }, data: { balance: { increment: amount } } }));
     }
     await tx.offlineTransactionReceipt.create({ data: { id, payload, transactionId: recordId } });
-    return { status: 201, duplicate: false, id } as const;
+    return { status: 201, duplicate: false, id, committed: { kind, record, recordId, wallets } } as const;
   });
 }
