@@ -6,15 +6,16 @@ import FloatingActionButton from './FloatingActionButton';
 import AddTransactionModal from './AddTransactionModal';
 
 export default function GlobalFABModal() {
-  const [isOpen, setIsOpen] = useState(false);
+  const [origin, setOrigin] = useState<{ x: number; y: number } | null>(null);
   const pathname = usePathname();
 
   return (
     <>
-      {pathname !== '/pemasukan' && <FloatingActionButton onClick={() => setIsOpen(true)} />}
-      {isOpen && <AddTransactionModal
-        isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
+      {pathname !== '/pemasukan' && <FloatingActionButton onClick={setOrigin} />}
+      {origin && <AddTransactionModal
+        isOpen={true}
+        launchOrigin={origin}
+        onClose={() => setOrigin(null)}
       />}
     </>
   );

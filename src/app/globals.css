@@ -413,3 +413,16 @@
   }
 }
 
+
+/* A short bloom from the add button; the form is interactive immediately. */
+.compose-launch-backdrop { animation: compose-shade-in 180ms ease-out; }
+.transaction-compose.compose-from-button { transform-origin: var(--compose-launch-x, 85%) var(--compose-launch-y, 90%); animation: compose-button-bloom 300ms cubic-bezier(.2,.75,.25,1); }
+.compose-from-button .compose-stitch { animation: compose-character-hello 380ms ease-out; }
+@keyframes compose-button-bloom {
+  0% { opacity: 0; transform: scale(.18) rotate(-5deg); }
+  65% { opacity: 1; transform: scale(1.025) rotate(.6deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+@keyframes compose-shade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes compose-character-hello { 0%, 35% { transform: translateY(10px) rotate(-12deg); } 70% { transform: translateY(-3px) rotate(5deg); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .compose-launch-backdrop, .transaction-compose.compose-from-button, .compose-from-button .compose-stitch { animation: none; } }

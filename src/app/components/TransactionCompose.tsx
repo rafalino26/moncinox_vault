@@ -11,6 +11,7 @@ import { ChristmasCardIllustration, ChristmasFieldDecoration } from './Christmas
 import { readTransactionSource, rememberTransactionSource, type TransactionSource } from '../lib/transaction-source-preference';
 
 interface ComposeProps {
+  launchOrigin?: { x: number; y: number };
   onClose: () => void;
   onSave: (input: PendingInput) => Promise<void>;
   initial?: PendingInput;
@@ -22,7 +23,7 @@ interface ComposeProps {
   incomeDetails?: boolean;
 }
 
-export default function TransactionCompose({ onClose, onSave, initial, title = 'Catat transaksi', subtitle = 'beli apa hari iniww', submitLabel = 'Simpan catatan', income = false, incomeDetails = false, retryOnly = false }: ComposeProps) {
+export default function TransactionCompose({ launchOrigin, onClose, onSave, initial, title = 'Catat transaksi', subtitle = 'beli apa hari iniww', submitLabel = 'Simpan catatan', income = false, incomeDetails = false, retryOnly = false }: ComposeProps) {
   const formId = useId();
   const [displayValue, setDisplayValue] = useState(initial ? new Intl.NumberFormat('id-ID').format(initial.jumlah) : '');
   const [realValue, setRealValue] = useState(initial ? String(initial.jumlah) : '');
@@ -89,7 +90,7 @@ export default function TransactionCompose({ onClose, onSave, initial, title = '
   };
 
   return (
-    <ComposeDialog title={title} subtitle={subtitle} busy={isSubmitting} onClose={onClose}>
+    <ComposeDialog launchOrigin={launchOrigin} title={title} subtitle={subtitle} busy={isSubmitting} onClose={onClose}>
         <form onSubmit={handleSubmit} className="compose-form" aria-busy={isSubmitting}>
           <div className="compose-fields">
             {errorMessage && <p id={`${formId}-error`} role="alert" className="compose-error">{errorMessage}</p>}

@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import Image from './FestiveImage';
 import { ChristmasSnow, ChristmasTrim } from './ChristmasDecor';
@@ -7,7 +7,8 @@ import { FiX } from 'react-icons/fi';
 import { useSwipeDismiss } from '../lib/use-swipe-dismiss';
 import { useTheme } from './ThemeProvider';
 
-export default function ComposeDialog({ title, subtitle, busy, onClose, children }: {
+export default function ComposeDialog({ title, subtitle, busy, onClose, children, launchOrigin }: {
+  launchOrigin?: { x: number; y: number };
   title: string; subtitle: string; busy: boolean; onClose: () => void; children: ReactNode;
 }) {
   const { preference } = useTheme();
@@ -24,10 +25,19 @@ export default function ComposeDialog({ title, subtitle, busy, onClose, children
   useEffect(() => {
     if (mounted && !panel.current?.contains(document.activeElement)) panel.current?.querySelector<HTMLElement>('button, input')?.focus();
   }, [mounted]);
+  useLayoutEffect(() => {
+    if (!mounted || !launchOrigin || !panel.current) return;
+    const node = panel.current;
+    node.style.animation = 'none';
+    const rect = node.getBoundingClientRect();
+    panel.current.style.setProperty('--compose-launch-x', `${launchOrigin.x - rect.left}px`);
+    panel.current.style.setProperty('--compose-launch-y', `${launchOrigin.y - rect.top}px`);
+    node.style.animation = '';
+  }, [mounted, launchOrigin]);
   const swipe = useSwipeDismiss({ panel, canDismiss: () => !locked.current, onDismiss: onClose });
   if (!mounted) return null;
-  return createPortal(<div className="compose-backdrop" onClick={() => { if (!locked.current) onClose(); }}>
-    <div ref={panel} className="transaction-compose" role="dialog" aria-modal="true" aria-labelledby={id}
+  return createPortal(<div className={`compose-backdrop${launchOrigin ? ' compose-launch-backdrop' : ''}`} onClick={() => { if (!locked.current) onClose(); }}>
+    <div ref={panel} className={`transaction-compose${launchOrigin ? ' compose-from-button' : ''}`} role="dialog" aria-modal="true" aria-labelledby={id}
       onClick={event => event.stopPropagation()} onKeyDown={event => {
         if (event.key === 'Escape' && !locked.current) { event.preventDefault(); onClose(); }
         if (event.key === 'Tab') {

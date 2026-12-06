@@ -4,7 +4,7 @@ import { FiPlus } from 'react-icons/fi';
 import Image from './FestiveImage';
 
 interface FABProps {
-  onClick: () => void;
+  onClick: (origin: { x: number; y: number }) => void;
 }
 
 export default function FloatingActionButton({ onClick }: FABProps) {
@@ -23,7 +23,15 @@ export default function FloatingActionButton({ onClick }: FABProps) {
 
       <button
         type="button"
-        onClick={onClick}
+        onClick={event => {
+          const button = event.currentTarget;
+          const rect = button.getBoundingClientRect();
+          if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            button.animate([{ transform: 'scale(.88)' }, { transform: 'scale(1.14)' }, { transform: 'scale(1)' }], { duration: 280, easing: 'ease-out' });
+            button.querySelector('svg')?.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(180deg)' }], { duration: 280, easing: 'ease-out' });
+          }
+          onClick({ x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 });
+        }}
         className="w-14 h-14 rounded-full bg-gradient-to-tr from-[#5c2799] to-[#8b46e3] text-white shadow-2xl shadow-purple-950/40 flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none focus:ring-4 focus:ring-purple-300"
         aria-label="Tambah Transaksi Baru"
       >
