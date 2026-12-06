@@ -85,6 +85,5 @@ html:not([data-theme="christmas"]):not([data-theme="nailong-christmas"]) .transa
 .theme-mode svg { width: 18px; height: 18px; }
 .theme-mode[aria-pressed="true"] { color: var(--night-ink, #72418f); background: var(--night-selected, #efe1f9); border-color: var(--brand-line, #b68bd0); }
 .theme-device-note { font-size: 11px; color: var(--night-faint, #a38bb2); line-height: 1.7; margin-bottom: 18px; }
-.theme-apply { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 48px; background: var(--brand-solid, #8556aa); color: #fff; font-size: 13px; font-weight: 650; border-radius: 16px; cursor: pointer; }
 .theme-trigger:focus-visible, .theme-dialog button:focus-visible { outline: 2px solid #bd98d9; outline-offset: 3px; }
 @media (max-width: 360px) { .theme-dialog { padding: 19px; } .theme-option-title { font-size: 11px; } .navbar-actions { gap: 5px; } .theme-trigger { width: 35px; } }
