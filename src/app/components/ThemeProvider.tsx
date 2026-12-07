@@ -11,6 +11,7 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
   const [colorMode, setColorMode] = useState<'light' | 'dark'>('light');
   const [systemDark, setSystemDark] = useState(false);
   const current = useRef(defaultTheme);
+  const transitionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const media = useRef<MediaQueryList | null>(null);
 
   useEffect(() => {
@@ -27,11 +28,18 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
     sync(readTheme());
     query.addEventListener('change', onSystem);
     window.addEventListener('storage', onStorage);
-    return () => { query.removeEventListener('change', onSystem); window.removeEventListener('storage', onStorage); media.current = null; };
+    return () => { if (transitionTimer.current) clearTimeout(transitionTimer.current); delete document.documentElement.dataset.characterTransition; query.removeEventListener('change', onSystem); window.removeEventListener('storage', onStorage); media.current = null; };
   }, []);
 
   const changeTheme = (value: ThemePreference) => {
     const next = parseTheme(value);
+    const switchedCharacter = current.current.theme.startsWith('nailong') !== next.theme.startsWith('nailong');
+    if (transitionTimer.current) clearTimeout(transitionTimer.current);
+    delete document.documentElement.dataset.characterTransition;
+    if (switchedCharacter && next.decorations !== 'calm' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && !document.hidden) {
+      document.documentElement.dataset.characterTransition = next.theme.startsWith('nailong') ? 'nailong' : 'stitch';
+      transitionTimer.current = setTimeout(() => { delete document.documentElement.dataset.characterTransition; transitionTimer.current = null; }, 340);
+    }
     current.current = next; setPreference(next); saveTheme(next);
     setColorMode(applyTheme(next, Boolean(media.current?.matches)));
   };

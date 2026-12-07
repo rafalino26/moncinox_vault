@@ -2,11 +2,13 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const loadModule = require('./helpers/load-ts.cjs');
 
+const DatePicker = () => null;
+
 function form(props) {
   const changes = [];
   const Form = loadModule('src/app/components/TransactionCompose.tsx', {
     react: { useId: () => 'form-test', useState: value => [typeof value === 'function' ? value() : value, update => changes.push(update)], useRef: value => ({ current: value }) },
-    './ComposeDialog': () => null, './StitchMotion': { StitchActionLabel: () => null },
+    './DatePicker': DatePicker, './ComposeDialog': () => null, './StitchMotion': { StitchActionLabel: () => null },
     './ChristmasDecor': { ChristmasCardIllustration: () => null, ChristmasFieldDecoration: () => null },
   }).default;
   const tree = Form(props);
@@ -25,7 +27,7 @@ test('shared edit form preserves amount, owner, type and date when saving unchan
   let saved; let closed = 0;
   const { nodes, submit } = form({ initial: input, onClose: () => { closed++; }, onSave: async value => { saved = value; } });
   assert.equal(nodes.find(node => node.type === 'input' && node.props.inputMode === 'numeric').props.value, '12.345');
-  assert.equal(nodes.find(node => node.type === 'input' && node.props.type === 'date').props.value, '2026-11-25');
+  assert.equal(nodes.find(node => node.type === DatePicker).props.value, '2026-11-25');
   assert.equal(nodes.filter(node => node.type === 'button' && node.props['aria-pressed'] === true).length, 2);
   await submit({ preventDefault() {} });
   assert.deepEqual(saved, input); assert.equal(closed, 1);

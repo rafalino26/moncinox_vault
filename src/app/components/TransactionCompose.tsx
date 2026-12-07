@@ -7,6 +7,7 @@ import { StitchActionLabel } from './StitchMotion';
 import type { PendingInput } from '../lib/offline-queue';
 import { calendarDateKey } from '../lib/dates';
 import ComposeDialog from './ComposeDialog';
+import DatePicker from './DatePicker';
 import { ChristmasCardIllustration, ChristmasFieldDecoration } from './ChristmasDecor';
 import { readTransactionSource, rememberTransactionSource, type TransactionSource } from '../lib/transaction-source-preference';
 
@@ -133,10 +134,10 @@ export default function TransactionCompose({ launchOrigin, onClose, onSave, init
               <input id={`${formId}-note`} type="text" placeholder={tipe === 'tabungan' ? 'Misalnya, tabungan liburan...' : 'Misalnya, makan bareng atau kopi sore...'}
                 value={keterangan} onChange={event => setKeterangan(event.target.value)} disabled={isSubmitting || retryOnly} required={tipe !== 'tabungan'} maxLength={1000} />
             </label>}
-            {(!income || incomeDetails) && <label className="compose-field" htmlFor={`${formId}-date`}><span><FiCalendar aria-hidden="true" />Tanggal catatan</span>
+            {(!income || incomeDetails) && <div className="compose-field"><span><FiCalendar aria-hidden="true" />Tanggal catatan</span>
               <ChristmasFieldDecoration variant="bell" />
-              <input id={`${formId}-date`} type="date" value={tanggal} onChange={event => setTanggal(event.target.value)} disabled={isSubmitting || retryOnly} required />
-            </label>}
+              <DatePicker id={`${formId}-date`} label="Tanggal catatan" value={tanggal} onChange={setTanggal} disabled={isSubmitting || retryOnly} required />
+            </div>}
           </div>
           <footer className="compose-footer">
             <button type="submit" className="compose-submit" disabled={isSubmitting} aria-busy={isSubmitting}>

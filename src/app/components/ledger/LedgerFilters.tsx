@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { periodLabels } from '../../lib/ledger';
 import { parseCalendarDate } from '../../lib/dates';
 import LedgerSelect from './LedgerSelect';
+import DatePicker from '../DatePicker';
 
 export function useLedgerQuery() {
   const params = useSearchParams();
@@ -44,8 +45,8 @@ export default function LedgerFilters({ filters, update, search, onSearch, incom
       <p className="ledger-help">Filter berlaku untuk ringkasan, daftar, dan grafik.</p>
     </div>}
     {filters.rentang === 'custom' && <div className="ledger-filter-panel">
-      <label className="ledger-select-label"><span>Dari tanggal</span><input type="date" value={filters.from} onChange={event => update('from', event.target.value)} /></label>
-      <label className="ledger-select-label"><span>Sampai tanggal</span><input type="date" value={filters.to} min={filters.from || undefined} onChange={event => update('to', event.target.value)} /></label>
+      <div className="ledger-select-label"><span>Dari tanggal</span><DatePicker label="Dari tanggal" value={filters.from} max={filters.to || undefined} onChange={value => update('from', value)} /></div>
+      <div className="ledger-select-label"><span>Sampai tanggal</span><DatePicker label="Sampai tanggal" value={filters.to} min={filters.from || undefined} onChange={value => update('to', value)} /></div>
       {(!from || !to || from > to) && <p className="ledger-help">Pilih rentang tanggal yang lengkap dan berurutan.</p>}
     </div>}
   </div>;
