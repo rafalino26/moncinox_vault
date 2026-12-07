@@ -1,4 +1,5 @@
 'use client';
+import EmptyHistory from '../EmptyHistory';
 import { useMemo, useState } from 'react';
 import { Bar, Doughnut } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, ArcElement, Tooltip, Legend, type ChartOptions } from 'chart.js';
@@ -39,6 +40,6 @@ export default function LedgerChart({ entries, income = false }: { entries: Ledg
         <Doughnut options={donutOptions} data={{ labels: groups.labels, datasets: [{ data: groups.values, backgroundColor: colors, borderWidth: 4, borderColor: nailong ? dark ? '#372e22' : '#fffcf2' : dark ? '#30233f' : '#fff' }] }} />}</div>
       {mode !== 'tren' && <ul className="ledger-chart-legend">{groups.labels.map((label, index) => <li key={label}><span><i style={{ background: colors[index % colors.length] }} />{label}</span><strong>{rupiah(groups.values[index])}</strong></li>)}</ul>}
       <p className="ledger-chart-total">Total hasil filter <strong>{rupiah(entries.reduce((total, entry) => total + entry.amount, 0))}</strong></p>
-    </> : <p className="ledger-empty">Belum ada catatan untuk filter ini. Coba pilih periode lain.</p>}
+    </> : <EmptyHistory hint="Coba pilih periode lain." />}
   </section>;
 }

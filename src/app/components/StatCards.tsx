@@ -1,18 +1,11 @@
 'use client';
 
+import AnimatedBalance from './AnimatedBalance';
 import { useState } from 'react';
 import Image from './FestiveImage';
 import { ChristmasTrim } from './ChristmasDecor';
 import AddUangSakuModal from './AddUangSakuModal';
 import type { Wallet } from '@prisma/client';
-
-const formatRupiah = (amount: number | null | undefined) => {
-  const val = amount || 0;
-  if (val < 0) {
-    return `-Rp ${new Intl.NumberFormat('id-ID').format(Math.abs(val))}`;
-  }
-  return `Rp ${new Intl.NumberFormat('id-ID').format(val)}`;
-};
 
 export default function StatCards({
   wallets,
@@ -40,6 +33,7 @@ export default function StatCards({
         <div className="grid grid-cols-2 gap-3 sm:gap-4">
           {/* Kartu Dompet 1: Puskasw (Saya / Rafa) */}
           <div 
+            role="button" tabIndex={0} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); handleCardClick('Saya'); } }}
             onClick={() => handleCardClick('Saya')}
             className="group relative bg-gradient-to-br from-[#3b126d] via-[#4c1d86] to-[#250849] text-white p-4 sm:p-5 rounded-[26px] shadow-lg shadow-purple-950/20 border border-purple-700/50 cursor-pointer transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] overflow-hidden flex flex-col justify-between min-h-[120px] sm:min-h-[135px]"
             title="Klik untuk tambah uang saku Puskasw"
@@ -79,14 +73,15 @@ export default function StatCards({
               <p className="text-[10px] sm:text-[11px] text-purple-300 font-semibold uppercase tracking-wider">
                 Sisa Saldo
               </p>
-              <p className="text-base sm:text-xl font-black text-white tracking-tight truncate mt-0.5">
-                {formatRupiah(wallets.rafaWallet?.balance)}
+              <p className="text-base sm:text-xl font-black text-white tracking-tight mt-0.5 wallet-balance-line">
+                <AnimatedBalance value={wallets.rafaWallet?.balance ?? 0} />
               </p>
             </div>
           </div>
 
           {/* Kartu Dompet 2: Miskasw (Pacar_Saya / Monik) */}
           <div 
+            role="button" tabIndex={0} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); handleCardClick('Pacar_Saya'); } }}
             onClick={() => handleCardClick('Pacar_Saya')}
             className="group relative bg-white/95 text-slate-900 p-4 sm:p-5 rounded-[26px] shadow-lg shadow-purple-200/40 border-2 border-[#d9b3ff] cursor-pointer transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] overflow-hidden flex flex-col justify-between min-h-[120px] sm:min-h-[135px]"
             title="Klik untuk tambah uang saku Miskasw"
@@ -126,8 +121,8 @@ export default function StatCards({
               <p className="text-[10px] sm:text-[11px] text-purple-700 font-semibold uppercase tracking-wider">
                 Sisa Saldo
               </p>
-              <p className="text-base sm:text-xl font-black text-[#431478] tracking-tight truncate mt-0.5">
-                {formatRupiah(wallets.monikWallet?.balance)}
+              <p className="text-base sm:text-xl font-black text-[#431478] tracking-tight mt-0.5 wallet-balance-line">
+                <AnimatedBalance value={wallets.monikWallet?.balance ?? 0} />
               </p>
             </div>
           </div>

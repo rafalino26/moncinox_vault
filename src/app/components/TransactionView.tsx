@@ -83,7 +83,7 @@ export default function TransactionView() {
       {(transactionData.data || historyRows.length > 0) && (view === 'grafik' ? <LedgerChart entries={entries} /> : <>
         <div className="ledger-section-heading"><h2>{view === 'perbandingan' ? 'Perbandingan' : 'Riwayat transaksi'}</h2><span>{view === 'perbandingan' ? filtered.length : historyRows.length} catatan</span></div>
         {view === 'perbandingan' ? <ComparisonTable data={comparison.slice(0, visibleCount)} summary={comparisonSummary} onDetailClick={setDetailDate} /> :
-          <PengeluaranTable data={historyRows.slice(0, visibleCount)} onDelete={setTransactionToDelete} onEdit={setTransactionToEdit} totalPengeluaran={totals.pengeluaran} totalTabungan={totals.tabungan} />}
+          <PengeluaranTable scope={filterKey + search} data={historyRows.slice(0, visibleCount)} onDelete={setTransactionToDelete} onEdit={setTransactionToEdit} totalPengeluaran={totals.pengeluaran} totalTabungan={totals.tabungan} />}
         {count > visibleCount && <button type="button" className="ledger-load-more" onClick={() => setVisibleCount(value => value + 50)}>Lihat lebih banyak · {Math.min(visibleCount, count)} dari {count}</button>}
       </>)}
     </section>

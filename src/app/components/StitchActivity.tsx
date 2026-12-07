@@ -77,6 +77,7 @@ export default function StitchActivity({ activity, placement = 'hero' }: { activ
   const activityLabel = preference.theme.startsWith('nailong') ? labels[activity].replace('Stitch dan Angel', 'Nailong dan temannya').replace('Stitch', 'Nailong') : labels[activity];
   const root = useRef<HTMLButtonElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [reaction, setReaction] = useState(0);
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
@@ -97,13 +98,15 @@ export default function StitchActivity({ activity, placement = 'hero' }: { activ
 
   const play = () => {
     if (timer.current !== null) return;
+    setReaction(value => (value + 1) % 3);
     setPlaying(true);
     timer.current = setTimeout(() => { timer.current = null; setPlaying(false); }, 1600);
   };
 
-  return <button ref={root} type="button" className={`stitch-activity activity-${activity} activity-${placement}`} data-playing={playing} data-paused="true" aria-label={activityLabel} title="Ketuk untuk menyapa" onClick={play} onPointerEnter={event => { if (event.pointerType === 'mouse') play(); }}>
+  return <button ref={root} type="button" className={`stitch-activity activity-${activity} activity-${placement}`} data-reaction={reaction} data-playing={playing} data-paused="true" aria-label={activityLabel} title="Ketuk untuk menyapa" onClick={play} onPointerEnter={event => { if (event.pointerType === 'mouse') play(); }}>
     <span className="activity-scene" aria-hidden="true">
       {activity === 'cozy' ? <CozyScene /> : activity === 'shopping' ? <ShoppingScene /> : <GiftScene />}
+      <span className="activity-sleepy" aria-hidden="true"><svg viewBox="0 0 42 44" fill="none"><path d="M14 5a10 10 0 1 0 12 12A10 10 0 0 1 14 5Z" fill="var(--scene-mid, #d7b4ec)"/><g fill="currentColor" fontFamily="sans-serif" fontWeight="700"><text x="8" y="38" fontSize="10">z</text><text x="26" y="30" fontSize="14">z</text></g></svg></span>
       <Sparkles cozy={activity === 'cozy'} />
     </span>
   </button>;

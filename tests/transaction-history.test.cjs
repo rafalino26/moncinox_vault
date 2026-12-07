@@ -74,13 +74,14 @@ test('only known unsent local drafts have edit permission; server rows and legac
 });
 
 test('pending expense rows show clock/status and cannot edit or delete a record not committed yet', () => {
-  const table = loadModule('src/app/pengeluaran/components/PengeluaranTable.tsx', { '../../components/QueuedTransactionActions': () => null }).default;
+  const table = loadModule('src/app/pengeluaran/components/PengeluaranTable.tsx', { '../../components/QueuedTransactionActions': () => null, '../../components/HistoryGroups': () => null, '../../components/EmptyHistory': () => null }).default;
   const pending = mergeTransactionHistory([], [item]);
   const element = table({ data: pending, onDelete: () => assert.fail(), onEdit: () => assert.fail(), totalPengeluaran: 0, totalTabungan: 0 });
   const nodes = [];
   const visit = value => {
     if (Array.isArray(value)) return value.forEach(visit);
     if (!value || typeof value !== 'object') return;
+    if (value.props?.renderRow) value.props.items.forEach(item => visit(value.props.renderRow(item, false)));
     nodes.push(value); visit(value.props?.children);
   };
   visit(element);

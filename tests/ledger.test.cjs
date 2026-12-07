@@ -41,7 +41,7 @@ test('expense chart distinguishes savings from expenses without treating savings
 });
 
 test('redesigned transaction rows keep accessible edit/delete actions connected to the correct record', () => {
-  const Table = load('src/app/pengeluaran/components/PengeluaranTable.tsx', { '../../components/QueuedTransactionActions': () => null }).default;
+  const Table = load('src/app/pengeluaran/components/PengeluaranTable.tsx', { '../../components/QueuedTransactionActions': () => null, '../../components/HistoryGroups': () => null, '../../components/EmptyHistory': () => null }).default;
   const transaction = { ...rows[0], tanggal: rows[0].createdAt, tipe: 'pengeluaran', keterangan: 'Makan bareng' };
   const calls = [];
   const tree = Table({ data: [transaction], totalPengeluaran: transaction.jumlah, totalTabungan: 0,
@@ -49,6 +49,7 @@ test('redesigned transaction rows keep accessible edit/delete actions connected 
   const buttons = [];
   function walk(element) {
     if (!React.isValidElement(element)) return;
+    if (element.props.renderRow) element.props.items.forEach(item => walk(element.props.renderRow(item, false)));
     if (element.type === 'button') buttons.push(element);
     React.Children.forEach(element.props.children, walk);
   }

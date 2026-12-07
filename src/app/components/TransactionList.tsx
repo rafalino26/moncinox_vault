@@ -1,5 +1,6 @@
 import type { HistoryTransaction } from '../lib/transaction-history';
-import Image from './FestiveImage';
+import HistoryGroups from './HistoryGroups';
+import EmptyHistory from './EmptyHistory';
 import { FiClock, FiTrendingDown, FiTrendingUp } from 'react-icons/fi';
 import QueuedTransactionActions from './QueuedTransactionActions';
 import { syncLabel } from '../lib/transaction-history';
@@ -8,10 +9,10 @@ export default function TransactionList({ transactions }: { transactions: Histor
   return (
     <div className="space-y-3">
       {transactions.length > 0 ? (
-        transactions.map((t) => (
-          <div
+        <HistoryGroups items={transactions} getDate={t => t.tanggal} renderRow={(t, arriving) => (
+          <li
             key={t.id}
-            className={`${t.syncState ? 'history-pending ' : ''}bg-white/95 p-3.5 sm:p-4 rounded-[22px] border border-purple-100/70 shadow-xs flex justify-between items-center gap-3 transition-colors hover:bg-white`}
+            className={`${arriving ? 'history-arriving ' : ''}${t.syncState ? 'history-pending ' : ''}bg-white/95 p-3.5 sm:p-4 rounded-[22px] border border-purple-100/70 shadow-xs flex justify-between items-center gap-3 transition-colors hover:bg-white`}
           >
             <div className="flex items-center space-x-3 min-w-0 flex-1">
               {/* Ikon Lingkaran Kiri */}
@@ -58,22 +59,10 @@ export default function TransactionList({ transactions }: { transactions: Histor
             >
               {t.tipe === 'pengeluaran' ? '-' : '+'}Rp {new Intl.NumberFormat('id-ID').format(t.jumlah)}
             </p>
-          </div>
-        ))
+          </li>
+        )} />
       ) : (
-        <div className="bg-white/60 text-center p-8 rounded-[24px] border border-purple-100 flex flex-col items-center">
-          <div className="w-16 h-16 mb-2">
-            <Image
-              src="/stickers/stitchbareng.png"
-              alt="Empty"
-              width={64}
-              height={64}
-              className="object-contain"
-            />
-          </div>
-          <p className="text-slate-700 font-bold text-sm">Belum ada catatan di sini.</p>
-          <p className="text-xs text-slate-400 mt-1">Klik tombol (+) di kanan bawah buat nambah</p>
-        </div>
+        <EmptyHistory />
       )}
     </div>
   );
