@@ -18,7 +18,10 @@ html[data-theme^="nailong"] .character-puppet { --paw-fill: #efc64e; --paw-line:
 .compose-surface { display: flex; flex-direction: column; min-height: 0; max-height: inherit; width: 100%; overflow: hidden; border-radius: inherit; }
 .form-companion { border: 0; padding: 0; background: none; cursor: pointer; position: absolute; z-index: 4; right: 54px; top: 8px; width: 110px; height: 116px; pointer-events: auto; transform-origin: 50% 100%; transition: transform 300ms cubic-bezier(.2,.7,.3,1), opacity 150ms; }
 .form-companion > .character-puppet { transform: scale(.84); transform-origin: 50% 100%; margin-left: -11px; }
-.form-companion[data-idle="true"] { transform: translateY(calc(-1 * var(--peek-rise, 0px))) scale(1.13); }
+.form-idle-peek { position: absolute; z-index: 5; right: 54px; top: 8px; width: 110px; height: 116px; border: 0; padding: 0; background: none; cursor: pointer; transform-origin: 50% 100%; transform: translateY(calc(-1 * var(--peek-rise, 0px))) scale(1.13); animation: idle-peek-appear 180ms ease-out; }
+.form-idle-peek > .character-puppet { transform: scale(.84); transform-origin: 50% 100%; margin-left: -11px; }
+.form-idle-peek .puppet-paw { transform: rotate(0); }
+@keyframes idle-peek-appear { from { opacity: 0; } to { opacity: 1; } }
 .form-companion[data-idle="true"] .puppet-paw { transform: rotate(0); }
 .form-companion[data-busy="true"] { opacity: .35; transform: scale(.8); }
 .form-companion[data-reaction="look"] .puppet-head { animation: puppet-look 800ms ease-in-out; }
@@ -48,10 +51,10 @@ html[data-dashboard-pull="true"], html[data-dashboard-pull="true"] body { oversc
 @keyframes pull-sway { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
 .pull-refresh-accessible { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pull-refresh-accessible:focus-visible { z-index: 36; width: auto; height: auto; padding: 10px 16px; clip-path: none; background: var(--night-surface, #fffaff); color: var(--night-ink, #79578d); border: 1px solid var(--night-line, #e5d7f0); border-radius: 14px; }
-html[data-decorations="calm"] :is(.app-welcome, .companion-guide, .confirmed-landing) { display: none; }
+html[data-decorations="calm"] :is(.app-welcome, .companion-guide, .confirmed-landing, .form-idle-peek) { display: none; }
 html[data-decorations="calm"] :is(.form-companion, .character-puppet *, .pull-swing) { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  .app-welcome, .companion-guide, .confirmed-landing { display: none; }
+  .app-welcome, .companion-guide, .confirmed-landing, .form-idle-peek { display: none; }
   .form-companion, .character-puppet *, .pull-swing { animation: none !important; transition: none !important; }
   .pull-refresh-content, .pull-refresh-indicator { transition: none; }
   .form-companion[data-idle="true"] { transform: none; }
@@ -59,7 +62,7 @@ html[data-decorations="calm"] :is(.form-companion, .character-puppet *, .pull-sw
 
 .welcome-character[data-ready="true"] .paw-right { animation: puppet-wave 650ms ease-in-out; }
 
-.form-companion:focus-visible { outline: 2px solid var(--night-accent, #ad82c5); outline-offset: 3px; border-radius: 22px; }
+.form-companion:focus-visible, .form-idle-peek:focus-visible { outline: 2px solid var(--night-accent, #ad82c5); outline-offset: 3px; border-radius: 22px; }
 
 /* Keep the destination wallet visible while the confirmed rocket lands. */
 .stitch-notice-host { transition: opacity 120ms ease; }

@@ -6,6 +6,7 @@ import { motionAllowed } from '../lib/motion-preferences';
 
 export default function FormCompanion({ amount, kind, busy }: { amount: string; kind: 'pengeluaran' | 'tabungan' | 'income'; busy: boolean }) {
   const root = useRef<HTMLButtonElement>(null);
+  const [hasPeekSpace, setHasPeekSpace] = useState(false);
   const [idle, setIdle] = useState(false);
   const [reaction, setReaction] = useState('rest');
   const greetingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -17,8 +18,8 @@ export default function FormCompanion({ amount, kind, busy }: { amount: string; 
     if (!node || !panel) return;
     let timer: ReturnType<typeof setTimeout>;
     let measureTimer: ReturnType<typeof setTimeout>;
-    const measure = () => { node.style.setProperty('--peek-rise', `${Math.max(0, Math.min(96, panel.getBoundingClientRect().top - 16))}px`); };
-    const active = (event?: Event) => { if (event?.target instanceof Element && event.target.closest('.form-companion')) return; clearTimeout(timer); setIdle(false); if (!busy && motionAllowed()) timer = setTimeout(() => { if (motionAllowed() && !document.querySelector('dialog[open]')) setIdle(true); }, 2200); };
+    const measure = () => { const space = panel.getBoundingClientRect().top - 16; panel.style.setProperty('--peek-rise', `${Math.max(0, Math.min(96, space))}px`); setHasPeekSpace(space >= 64); };
+    const active = (event?: Event) => { if (event?.target instanceof Element && event.target.closest('.form-companion, .form-idle-peek')) return; clearTimeout(timer); setIdle(false); if (!busy && motionAllowed()) timer = setTimeout(() => { if (motionAllowed() && !document.querySelector('dialog[open]')) setIdle(true); }, 2200); };
     const visibility = () => { if (document.hidden) { clearTimeout(timer); setIdle(false); } else active(); };
     active(); measureTimer = setTimeout(measure, 400);
     panel.addEventListener('input', active); panel.addEventListener('pointerdown', active); panel.addEventListener('keydown', active);
@@ -33,5 +34,7 @@ export default function FormCompanion({ amount, kind, busy }: { amount: string; 
     const timer = setTimeout(() => { setReaction(kind === 'tabungan' ? 'hug' : kind === 'income' ? 'wave' : 'look'); reset = setTimeout(() => setReaction('rest'), 800); }, 500);
     return () => { clearTimeout(timer); clearTimeout(reset); };
   }, [amount, kind, busy]);
-  return <button type="button" onClick={greet} disabled={busy} aria-label="Sapa karakter di form" ref={root} className="form-companion" data-idle={idle && !busy} data-reaction={reaction} data-busy={busy}><CharacterPuppet className={reaction === 'wave' ? 'puppet-wave' : ''} /></button>;
+  return <><button type="button" onClick={greet} disabled={busy} aria-label="Sapa karakter di form" ref={root} className="form-companion" data-idle={idle && !busy} data-reaction={reaction} data-busy={busy}><CharacterPuppet className={reaction === 'wave' ? 'puppet-wave' : ''} /></button>
+    {idle && !busy && hasPeekSpace && <button type="button" className="form-idle-peek" onClick={greet} aria-label="Sapa karakter yang mengintip di atas form"><CharacterPuppet className={reaction === 'wave' ? 'puppet-wave' : ''} /></button>}
+  </>;
 }
