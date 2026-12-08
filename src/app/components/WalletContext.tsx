@@ -56,6 +56,7 @@ function QueueFeedback() {
   const celebrate = useStitchFeedback();
   useEffect(() => {
     if (status.lastDelivery) {
+      window.dispatchEvent(new CustomEvent('moncinox:confirmed', { detail: status.lastDelivery }));
       const feedback = deliveryFeedback(status.lastDelivery);
       celebrate(feedback.message, feedback.kind);
     }
@@ -199,5 +200,14 @@ export function useWallet() {
       updateSavedWallet(wallet);
       store.income.mutate(previous => previous.filter(item => item.id !== id));
     },
+  };
+}
+
+export function useDashboardRefresh() {
+  const store = useFinanceStore();
+  return async () => {
+    if (navigator.onLine === false) throw Error('Sedang offline');
+    await Promise.all([store.wallets.load(true), store.transactions.load(true)]);
+    if (store.wallets.getSnapshot().error || store.transactions.getSnapshot().error) throw Error('Belum bisa memperbarui data');
   };
 }

@@ -64,7 +64,7 @@ test('success metadata appears only after confirmation, committed refresh and du
   outcome = 'success'; refresh = false; await queue.retryBlocked(item.id); assert.equal(queue.getSnapshot().lastDelivery, null);
   refresh = true; await queue.sync(); assert.equal(queue.getSnapshot().lastDelivery, null);
   ack = true; await queue.sync();
-  assert.deepEqual(queue.getSnapshot().lastDelivery, { id: item.id, kind: 'create', tipe: 'tabungan', count: 1 });
+  assert.deepEqual(queue.getSnapshot().lastDelivery, { id: item.id, kind: 'create', tipe: 'tabungan', source: item.transaction.sumber, count: 1 });
   assert.equal(disk.items.size, 0);
 });
 
@@ -72,7 +72,7 @@ test('confirmed batches carry their real count and an empty sync never emits a s
   const queue = createOfflineQueue(storage(), async () => ({ ok: true }), async () => {}, () => true);
   await queue.enqueue(input); const last = await queue.enqueue(input, 'income-create');
   await queue.sync(); const delivery = queue.getSnapshot().lastDelivery;
-  assert.deepEqual(delivery, { id: last.id, kind: 'income-create', tipe: 'pengeluaran', count: 2 });
+  assert.deepEqual(delivery, { id: last.id, kind: 'income-create', tipe: 'pengeluaran', source: last.transaction.sumber, count: 2 });
   await queue.sync(); assert.equal(queue.getSnapshot().lastDelivery, delivery);
 });
 

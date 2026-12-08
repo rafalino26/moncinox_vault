@@ -8,7 +8,7 @@ function form(props) {
   const changes = [];
   const Form = loadModule('src/app/components/TransactionCompose.tsx', {
     react: { useId: () => 'form-test', useState: value => [typeof value === 'function' ? value() : value, update => changes.push(update)], useRef: value => ({ current: value }) },
-    './DatePicker': DatePicker, './ComposeDialog': () => null, './StitchMotion': { StitchActionLabel: () => null },
+    './FormCompanion': () => null, './DatePicker': DatePicker, './ComposeDialog': () => null, './StitchMotion': { StitchActionLabel: () => null },
     './ChristmasDecor': { ChristmasCardIllustration: () => null, ChristmasFieldDecoration: () => null },
   }).default;
   const tree = Form(props);

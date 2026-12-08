@@ -1,0 +1,66 @@
+/* Shared character art: head crop and separate paws stay light in both themes. */
+.character-puppet { display: block; position: relative; width: 132px; height: 116px; }
+.puppet-head { display: block; position: absolute; inset: 0 0 16px; overflow: hidden; }
+.puppet-head > .festive-sticker { position: absolute; top: 0; left: 0; }
+.puppet-paw { position: absolute; width: 34px; height: 30px; bottom: 1px; z-index: 2; transform-origin: 50% 85%; }
+.paw-left { left: 9px; transform: rotate(-8deg); }
+.paw-right { right: 8px; transform: rotate(10deg); }
+.puppet-keepsake { position: absolute; width: 40px; height: 40px; left: 46px; bottom: 4px; opacity: 0; }
+html[data-theme^="nailong"] .character-puppet { --paw-fill: #efc64e; --paw-line: #b78a30; }
+.puppet-wave .paw-right { animation: puppet-wave 650ms ease-in-out; }
+@keyframes puppet-wave { 0%, 100% { transform: rotate(10deg); } 20%, 55% { transform: translateY(-16px) rotate(-25deg); } 38%, 75% { transform: translateY(-16px) rotate(24deg); } }
+.app-welcome { position: fixed; inset: 0; z-index: 85; pointer-events: none; overflow: hidden; }
+.welcome-character { opacity: 0; position: absolute; left: calc(50% - 88px); top: calc(43% - 78px); width: 176px; height: 156px; }
+.welcome-character .character-puppet { transform: scale(1.33); transform-origin: 0 0; }
+.companion-guide { opacity: 0; position: fixed; left: 0; top: 0; width: 76px; height: 96px; z-index: 65; pointer-events: none; }
+.companion-guide .character-puppet { transform: scale(.6); transform-origin: 0 0; }
+.transaction-compose.has-form-companion { overflow: visible; max-height: min(86dvh, 850px); }
+.compose-surface { display: flex; flex-direction: column; min-height: 0; max-height: inherit; width: 100%; overflow: hidden; border-radius: inherit; }
+.form-companion { border: 0; padding: 0; background: none; cursor: pointer; position: absolute; z-index: 4; right: 54px; top: 8px; width: 110px; height: 116px; pointer-events: auto; transform-origin: 50% 100%; transition: transform 300ms cubic-bezier(.2,.7,.3,1), opacity 150ms; }
+.form-companion > .character-puppet { transform: scale(.84); transform-origin: 50% 100%; margin-left: -11px; }
+.form-companion[data-idle="true"] { transform: translateY(calc(-1 * var(--peek-rise, 0px))) scale(1.13); }
+.form-companion[data-idle="true"] .puppet-paw { transform: rotate(0); }
+.form-companion[data-busy="true"] { opacity: .35; transform: scale(.8); }
+.form-companion[data-reaction="look"] .puppet-head { animation: puppet-look 800ms ease-in-out; }
+.form-companion[data-reaction="hug"] .puppet-keepsake { animation: puppet-star 800ms ease-in-out; }
+.form-companion[data-reaction="hug"] .paw-left { animation: puppet-hug-left 800ms ease-in-out; }
+.form-companion[data-reaction="hug"] .paw-right { animation: puppet-hug-right 800ms ease-in-out; }
+@keyframes puppet-look { 0%, 100% { transform: none; } 40%, 65% { transform: translateY(7px) rotate(7deg); } }
+@keyframes puppet-star { 0%, 100% { opacity: 0; transform: scale(.6); } 25%, 75% { opacity: 1; transform: scale(1); } }
+@keyframes puppet-hug-left { 0%, 100% { transform: rotate(-8deg); } 35%, 70% { transform: translateX(20px) rotate(20deg); } }
+@keyframes puppet-hug-right { 0%, 100% { transform: rotate(10deg); } 35%, 70% { transform: translateX(-20px) rotate(-20deg); } }
+.confirmed-landing { opacity: 0; position: fixed; top: 0; left: 0; width: 48px; height: 64px; z-index: 80; pointer-events: none; }
+.landing-rocket { position: absolute; left: 3px; top: 0; width: 88px; height: 128px; transform: scale(.48); transform-origin: 0 0; }
+.landing-rocket .stitch-rocket { animation: none; }
+html[data-dashboard-pull="true"], html[data-dashboard-pull="true"] body { overscroll-behavior-y: contain; }
+.pull-refresh { position: relative; --pull-distance: 0px; }
+.pull-refresh-content { transform: translateY(var(--pull-distance)); transition: transform 180ms ease-out; }
+.pull-refresh[data-stage="pulling"] .pull-refresh-content, .pull-refresh[data-stage="ready"] .pull-refresh-content { transition: none; }
+.pull-refresh-indicator { position: absolute; left: 50%; top: 0; display: flex; align-items: center; justify-content: center; gap: 15px; width: min(280px, 95%); transform: translate(-50%, calc(var(--pull-distance) - 104px)); opacity: 1; pointer-events: none; transition: transform 180ms ease-out, opacity 180ms; }
+.pull-refresh[data-stage="idle"] .pull-refresh-indicator { opacity: 0; visibility: hidden; }
+.pull-refresh-indicator > [role="status"] { color: var(--night-muted, var(--brand-text, #9572ac)); font-size: 11px; font-weight: 650; max-width: 135px; }
+.pull-swing { position: relative; display: block; width: 76px; height: 104px; flex-shrink: 0; transform-origin: 50% 0; transform: rotate(-5deg); }
+.pull-rope { position: absolute; top: 0; left: 0; width: 76px; height: 25px; }
+.pull-upside-down { position: absolute; left: 0; top: 14px; width: 76px; height: 90px; transform: rotate(180deg); }
+.pull-refresh[data-stage="refreshing"] .pull-swing { animation: pull-sway 950ms ease-in-out infinite; }
+.pull-refresh[data-stage="ready"] .pull-swing { transform: rotate(7deg); }
+.pull-refresh[data-paused="true"] * { animation-play-state: paused !important; }
+@keyframes pull-sway { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+.pull-refresh-accessible { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pull-refresh-accessible:focus-visible { z-index: 36; width: auto; height: auto; padding: 10px 16px; clip-path: none; background: var(--night-surface, #fffaff); color: var(--night-ink, #79578d); border: 1px solid var(--night-line, #e5d7f0); border-radius: 14px; }
+html[data-decorations="calm"] :is(.app-welcome, .companion-guide, .confirmed-landing) { display: none; }
+html[data-decorations="calm"] :is(.form-companion, .character-puppet *, .pull-swing) { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .app-welcome, .companion-guide, .confirmed-landing { display: none; }
+  .form-companion, .character-puppet *, .pull-swing { animation: none !important; transition: none !important; }
+  .pull-refresh-content, .pull-refresh-indicator { transition: none; }
+  .form-companion[data-idle="true"] { transform: none; }
+}
+
+.welcome-character[data-ready="true"] .paw-right { animation: puppet-wave 650ms ease-in-out; }
+
+.form-companion:focus-visible { outline: 2px solid var(--night-accent, #ad82c5); outline-offset: 3px; border-radius: 22px; }
+
+/* Keep the destination wallet visible while the confirmed rocket lands. */
+.stitch-notice-host { transition: opacity 120ms ease; }
+body:has(.confirmed-landing) .stitch-notice-host { opacity: 0; }

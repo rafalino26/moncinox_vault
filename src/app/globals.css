@@ -7,6 +7,7 @@
 @import "./submit-flight.css";
 @import "./ui-interactions.css";
 @import "./calendar-theme.css";
+@import "./flow-motion.css";
 
 .conflict-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .conflict-column { min-width: 0; border: 1px solid var(--night-line, #e8d9f3); border-radius: 16px; padding: 12px; background: var(--night-soft, #faf5fe); }

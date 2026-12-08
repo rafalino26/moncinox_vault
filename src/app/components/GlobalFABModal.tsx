@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import FloatingActionButton from './FloatingActionButton';
+import { CompanionGuide } from './CompanionTravel';
 import AddTransactionModal from './AddTransactionModal';
 
 export default function GlobalFABModal() {
@@ -12,6 +13,7 @@ export default function GlobalFABModal() {
   return (
     <>
       {pathname !== '/pemasukan' && <FloatingActionButton onClick={setOrigin} />}
+      {origin && <CompanionGuide origin={origin} />}
       {origin && <AddTransactionModal
         isOpen={true}
         launchOrigin={origin}

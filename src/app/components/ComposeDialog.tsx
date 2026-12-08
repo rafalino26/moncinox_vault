@@ -7,7 +7,8 @@ import { FiX } from 'react-icons/fi';
 import { useSwipeDismiss } from '../lib/use-swipe-dismiss';
 import { useTheme } from './ThemeProvider';
 
-export default function ComposeDialog({ title, subtitle, busy, onClose, children, launchOrigin }: {
+export default function ComposeDialog({ title, subtitle, busy, onClose, children, launchOrigin, companion }: {
+  companion?: ReactNode;
   launchOrigin?: { x: number; y: number };
   title: string; subtitle: string; busy: boolean; onClose: () => void; children: ReactNode;
 }) {
@@ -37,7 +38,7 @@ export default function ComposeDialog({ title, subtitle, busy, onClose, children
   const swipe = useSwipeDismiss({ panel, canDismiss: () => !locked.current, onDismiss: onClose });
   if (!mounted) return null;
   return createPortal(<div className={`compose-backdrop${launchOrigin ? ' compose-launch-backdrop' : ''}`} onClick={() => { if (!locked.current) onClose(); }}>
-    <div ref={panel} className={`transaction-compose${launchOrigin ? ' compose-from-button' : ''}`} role="dialog" aria-modal="true" aria-labelledby={id}
+    <div ref={panel} className={`transaction-compose${launchOrigin ? ' compose-from-button' : ''}${companion ? ' has-form-companion' : ''}`} role="dialog" aria-modal="true" aria-labelledby={id}
       onClick={event => event.stopPropagation()} onKeyDown={event => {
         if (event.key === 'Escape' && !locked.current) { event.preventDefault(); onClose(); }
         if (event.key === 'Tab') {
@@ -48,15 +49,18 @@ export default function ComposeDialog({ title, subtitle, busy, onClose, children
           else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
         }
       }}>
+      <div className="compose-surface">
       <ChristmasSnow local intensity={preference.decorations} />
       <header className="compose-header" {...swipe}>
         <ChristmasTrim />
         <div className="compose-handle" aria-hidden="true" />
         <div className="compose-header-copy"><p className="compose-eyebrow">mizukuzuw &amp; puzukuzuw</p><h2 id={id}>{title}</h2><p>{subtitle}</p></div>
-        <Image src="/stickers/stitchblue3.png" alt="" width={95} height={108} sizes="95px" className="compose-stitch" />
+        {!companion && <Image src="/stickers/stitchblue3.png" alt="" width={95} height={108} sizes="95px" className="compose-stitch" />}
         <button type="button" className="compose-close" onClick={onClose} disabled={busy} aria-label="Tutup dialog"><FiX aria-hidden="true" /></button>
       </header>
       {children}
+      </div>
+      {companion}
     </div>
   </div>, document.body);
 }

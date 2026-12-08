@@ -8,6 +8,7 @@ import type { PendingInput } from '../lib/offline-queue';
 import { calendarDateKey } from '../lib/dates';
 import ComposeDialog from './ComposeDialog';
 import DatePicker from './DatePicker';
+import FormCompanion from './FormCompanion';
 import { ChristmasCardIllustration, ChristmasFieldDecoration } from './ChristmasDecor';
 import { readTransactionSource, rememberTransactionSource, type TransactionSource } from '../lib/transaction-source-preference';
 
@@ -91,7 +92,7 @@ export default function TransactionCompose({ launchOrigin, onClose, onSave, init
   };
 
   return (
-    <ComposeDialog launchOrigin={launchOrigin} title={title} subtitle={subtitle} busy={isSubmitting} onClose={onClose}>
+    <ComposeDialog companion={<FormCompanion amount={realValue} kind={income ? 'income' : tipe} busy={isSubmitting} />} launchOrigin={launchOrigin} title={title} subtitle={subtitle} busy={isSubmitting} onClose={onClose}>
         <form onSubmit={handleSubmit} className="compose-form" aria-busy={isSubmitting}>
           <div className="compose-fields">
             {errorMessage && <p id={`${formId}-error`} role="alert" className="compose-error">{errorMessage}</p>}

@@ -4,13 +4,16 @@ import Image from './FestiveImage';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
-function StitchRocket({ compact = false }: { compact?: boolean }) {
+export function StitchRocket({ compact = false }: { compact?: boolean }) {
   return <div className="stitch-rocket">
     <span className="stitch-rocket-flame" /><span className="stitch-rocket-fin fin-left" /><span className="stitch-rocket-fin fin-right" />
     <span className="stitch-rocket-hull" />
     <Image src="/stickers/stitchblue3.png" alt="" width={80} height={96} sizes={compact ? '28px' : '80px'} loading="eager" className="stitch-rocket-pilot" />
   </div>;
 }
+
+let lastPosition: { x: number; y: number; at: number } | null = null;
+export function lastSubmitPosition() { return lastPosition && Date.now() - lastPosition.at < 1600 ? lastPosition : null; }
 
 function ScreenFlight({ start }: { start: { x: number; y: number } }) {
   const orbit = useRef<HTMLSpanElement>(null);
@@ -50,7 +53,7 @@ function ScreenFlight({ start }: { start: { x: number; y: number } }) {
     };
     const visibility = () => animations.forEach(animation => document.hidden ? animation.pause() : animation.play());
     layout(); window.addEventListener('resize', layout); motion.addEventListener('change', layout); document.addEventListener('visibilitychange', visibility);
-    return () => { animations.forEach(animation => animation.cancel()); window.removeEventListener('resize', layout); motion.removeEventListener('change', layout); document.removeEventListener('visibilitychange', visibility); };
+    return () => { const rect = element.getBoundingClientRect(); lastPosition = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, at: Date.now() }; animations.forEach(animation => animation.cancel()); window.removeEventListener('resize', layout); motion.removeEventListener('change', layout); document.removeEventListener('visibilitychange', visibility); };
   }, [start]);
   return <span className="submit-flight-screen" aria-hidden="true"><span ref={stage} className="submit-screen-launch" style={{ '--launch-dx': '0px', '--launch-dy': '0px' } as CSSProperties}>
     <span ref={orbit} className="submit-screen-orbit"><span className="submit-screen-model"><StitchRocket /></span></span>

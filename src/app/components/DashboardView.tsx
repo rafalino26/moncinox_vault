@@ -1,7 +1,8 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useWalletsData, useTransactionsData, useTransactionHistory, HistoryQueueError } from './WalletContext';
+import { useWalletsData, useDashboardRefresh, useTransactionsData, useTransactionHistory, HistoryQueueError } from './WalletContext';
+import PullRefresh from './PullRefresh';
 import DataStatus from './DataStatus';
 import StatCards from './StatCards';
 import CollapsibleSection from './CollapsibleSection';
@@ -16,6 +17,7 @@ const DashboardCharts = dynamic(() => import('./DashboardCharts'), {
 });
 
 export default function DashboardView() {
+  const refresh = useDashboardRefresh();
   const walletData = useWalletsData();
   const transactionData = useTransactionsData();
   const transactions = transactionData.data ?? [];
@@ -31,7 +33,7 @@ export default function DashboardView() {
   );
 
   return (
-    <div className="space-y-6 sm:space-y-7 relative overflow-x-clip">
+    <PullRefresh onRefresh={refresh}><div className="space-y-6 sm:space-y-7 relative overflow-x-clip">
       <DataStatus
         illustrated
         error={walletData.error || transactionData.error}
@@ -67,6 +69,6 @@ export default function DashboardView() {
         </CollapsibleSection>
       </div>
       </>}
-    </div>
+    </div></PullRefresh>
   );
 }
