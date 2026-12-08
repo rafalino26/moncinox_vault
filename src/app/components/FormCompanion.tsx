@@ -35,6 +35,6 @@ export default function FormCompanion({ amount, kind, busy }: { amount: string; 
     return () => { clearTimeout(timer); clearTimeout(reset); };
   }, [amount, kind, busy]);
   return <><button type="button" onClick={greet} disabled={busy} aria-label="Sapa karakter di form" ref={root} className="form-companion" data-idle={idle && !busy} data-reaction={reaction} data-busy={busy}><CharacterPuppet className={reaction === 'wave' ? 'puppet-wave' : ''} /></button>
-    {idle && !busy && hasPeekSpace && <button type="button" className="form-idle-peek" onClick={greet} aria-label="Sapa karakter yang mengintip di atas form"><CharacterPuppet className={reaction === 'wave' ? 'puppet-wave' : ''} /></button>}
+    {idle && !busy && hasPeekSpace && <button type="button" className="form-idle-peek" onClick={greet} aria-label="Sapa karakter yang mengintip di atas form"><CharacterPuppet variant="peek" className={reaction === 'wave' ? 'puppet-wave' : ''} /></button>}
   </>;
 }
