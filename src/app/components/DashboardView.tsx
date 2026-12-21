@@ -1,6 +1,8 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { useState } from 'react';
+import { FiLayers } from 'react-icons/fi';
 import { useWalletsData, useDashboardRefresh, useTransactionsData, useTransactionHistory, HistoryQueueError } from './WalletContext';
 import PullRefresh from './PullRefresh';
 import DataStatus from './DataStatus';
@@ -10,6 +12,22 @@ import SpendingAnalysis from './SpendingAnalysis';
 import TransactionList from './TransactionList';
 import { filterTransactions } from '../lib/transaction-filters';
 import { StitchLoading } from './StitchMotion';
+import { monthKey, shiftMonth } from '../lib/monthly-recap';
+
+const MonthlyWrapped = dynamic(() => import('./MonthlyWrapped'), { ssr: false });
+
+function WrappedButton() {
+  const [open, setOpen] = useState(false);
+  const now = new Date();
+  const current = monthKey(now);
+  const highlight = now.getDate() <= 3 || monthKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)) !== current;
+  const month = now.getDate() <= 3 ? shiftMonth(current, -1) : current;
+  return <>
+    <button className="wrapped-trigger" type="button" aria-haspopup="dialog" aria-expanded={open}
+      onClick={() => setOpen(true)}><FiLayers aria-hidden />{highlight ? 'Wrapped ' + new Date(month + '-01').toLocaleDateString('id-ID', { month: 'long', timeZone: 'UTC' }) : 'Monthly Wrapped'}</button>
+    {open && <MonthlyWrapped onClose={() => setOpen(false)} />}
+  </>;
+}
 
 const DashboardCharts = dynamic(() => import('./DashboardCharts'), {
   loading: () => <StitchLoading />,
@@ -52,11 +70,14 @@ export default function DashboardView() {
 
       {/* 3. History (Riwayat Transaksi Terbaru) */}
       <div className="space-y-3">
-        <div className="px-1">
-          <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
-            History
-          </h2>
-          <p className="text-xs text-slate-400 font-medium">Last 30 Days</p>
+        <div className="px-1 flex items-center gap-4">
+          <div>
+            <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
+              History
+            </h2>
+            <p className="text-xs text-slate-400 font-medium">Last 30 Days</p>
+          </div>
+          {transactionData.data && <WrappedButton />}
         </div>
         <HistoryQueueError />
         {transactionList}

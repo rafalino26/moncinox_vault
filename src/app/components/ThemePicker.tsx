@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { FiCheck, FiFeather, FiMoon, FiSliders, FiSmartphone, FiStar, FiSun, FiX, FiZap } from 'react-icons/fi';
 import { useTheme } from './ThemeProvider';
+import { ShakeSetting } from './PlayfulMotion';
 import { resolveColorMode, type ColorMode, type DecorationIntensity, type Theme } from '../lib/theme';
 
 function ThemePreview({ theme, dark, intensity }: { theme: Theme; dark: boolean; intensity: DecorationIntensity }) {
@@ -66,6 +67,7 @@ export default function ThemePicker() {
         <p className="theme-intensity-hint">{preference.decorations === 'calm' ? `Gerakan lebih tenang. ${preference.theme.startsWith('nailong') ? 'Nailong' : 'Stitch'} bergerak saat disapa.` : preference.decorations === 'lively' ? preference.theme.startsWith('nailong') ? 'Nailong dan dekorasi lebih aktif.' : 'Salju lebih banyak. Santa dan Stitch lebih aktif.' : 'Salju dan gerakan seperti biasanya.'}</p>
       </fieldset>
       <p className="theme-device-note">Langsung diterapkan dan disimpan di perangkat ini.</p>
+      <ShakeSetting open={open} />
     </dialog>
   </>;
 }

@@ -6,6 +6,7 @@ import BottomNav from './components/BottomNav';
 import GlobalFABModal from './components/GlobalFABModal';
 import ChristmasScene from './components/ChristmasScene';
 import AppWelcome from './components/AppWelcome';
+import { Atmosphere } from './components/PlayfulMotion';
 import ConfirmedLanding from './components/CompanionTravel';
 import ThemeProvider from './components/ThemeProvider';
 import { themeBootstrap } from './lib/theme';
@@ -35,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className={`${inter.className} app-body min-h-screen overflow-x-hidden antialiased`}>
         <ThemeProvider>
         <WalletProvider>
-          <AppWelcome /><ConfirmedLanding />
+          <Atmosphere /><AppWelcome /><ConfirmedLanding />
           <ChristmasScene />
           <Navbar />
           <main className="max-w-5xl mx-auto p-3 sm:p-6 lg:p-8 pb-[calc(7rem+env(safe-area-inset-bottom,0px))] md:pb-16 overflow-x-hidden">

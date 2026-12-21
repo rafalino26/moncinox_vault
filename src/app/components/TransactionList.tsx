@@ -12,6 +12,7 @@ export default function TransactionList({ transactions }: { transactions: Histor
         <HistoryGroups items={transactions} getDate={t => t.tanggal} renderRow={(t, arriving) => (
           <li
             key={t.id}
+            data-history-id={t.id}
             className={`${arriving ? 'history-arriving ' : ''}${t.syncState ? 'history-pending ' : ''}bg-white/95 p-3.5 sm:p-4 rounded-[22px] border border-purple-100/70 shadow-xs flex justify-between items-center gap-3 transition-colors hover:bg-white`}
           >
             <div className="flex items-center space-x-3 min-w-0 flex-1">

@@ -1,6 +1,7 @@
 'use client';
 
 import AnimatedBalance from './AnimatedBalance';
+import MiniWorld from './MiniWorld';
 import { useState } from 'react';
 import Image from './FestiveImage';
 import { ChristmasTrim } from './ChristmasDecor';
@@ -24,10 +25,11 @@ export default function StatCards({
     <>
       <div className="space-y-3">
         {/* Header Section: Singkat "Wallets" */}
-        <div className="px-1">
+        <div className="wallet-world-heading px-1">
           <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
             Wallets
           </h2>
+          <MiniWorld />
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:gap-4">

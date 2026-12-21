@@ -13,6 +13,8 @@ import { usePathname } from 'next/navigation';
 import { isAppUpdating } from '../lib/app-update-gate';
 import { deliveryFeedback } from '../lib/success-feedback';
 import { applyCommittedMutation } from '../lib/committed-mutation';
+import { crossedGoal, savingsGoal } from '../lib/mini-world';
+import { calendarDateKey } from '../lib/dates';
 
 export type { WalletsState } from '../lib/wallet-state';
 
@@ -52,15 +54,29 @@ export function HistoryQueueError() {
 
 function QueueFeedback() {
   const queue = useOfflineTransactions();
+  const store = useFinanceStore();
   const status = useSyncExternalStore(queue.subscribe, queue.getSnapshot, queue.getServerSnapshot);
   const celebrate = useStitchFeedback();
   useEffect(() => {
     if (status.lastDelivery) {
-      window.dispatchEvent(new CustomEvent('moncinox:confirmed', { detail: status.lastDelivery }));
-      const feedback = deliveryFeedback(status.lastDelivery);
-      celebrate(feedback.message, feedback.kind);
+      const delivery = status.lastDelivery;
+      const feedback = deliveryFeedback(delivery);
+      let milestone = false;
+      const goal = feedback.kind === 'savings' && savingsGoal();
+      if (goal) {
+        const month = calendarDateKey(new Date()).slice(0, 7);
+        let total = 0, added = 0;
+        for (const row of store.transactions.getSnapshot().data ?? []) {
+          if (row.tipe !== 'tabungan' || !calendarDateKey(row.tanggal).startsWith(month)) continue;
+          total += row.jumlah;
+          if (row.id === delivery.id) added = row.jumlah;
+        }
+        milestone = crossedGoal(total, added, goal);
+      }
+      window.dispatchEvent(new CustomEvent('moncinox:confirmed', { detail: { ...delivery, milestone } }));
+      celebrate(milestone ? 'Target tabungan tercapai!' : feedback.message, feedback.kind);
     }
-  }, [status.lastDelivery, celebrate]);
+  }, [status.lastDelivery, celebrate, store]);
   return null;
 }
 

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from './OfflineLink';
+import { RouteRunner } from './PlayfulMotion';
 import { usePathname } from 'next/navigation';
 import { FiGrid, FiArrowUpRight, FiArrowDownLeft } from 'react-icons/fi';
 
@@ -17,6 +18,7 @@ export default function BottomNav() {
   return (
     <div className="glass-nav-dock md:hidden">
       <nav aria-label="Navigasi utama" className="glass-nav glass-nav-mobile">
+        <RouteRunner index={activeIndex} />
         {activeIndex >= 0 && <span
           aria-hidden="true"
           className="glass-nav-indicator"
