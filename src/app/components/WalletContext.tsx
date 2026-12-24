@@ -13,7 +13,7 @@ import { usePathname } from 'next/navigation';
 import { isAppUpdating } from '../lib/app-update-gate';
 import { deliveryFeedback } from '../lib/success-feedback';
 import { applyCommittedMutation } from '../lib/committed-mutation';
-import { crossedGoal, savingsGoal } from '../lib/mini-world';
+import { crossedGoal, gardenLevel, savingsGoal } from '../lib/mini-world';
 import { calendarDateKey } from '../lib/dates';
 
 export type { WalletsState } from '../lib/wallet-state';
@@ -182,6 +182,22 @@ function useResource<T>(resource: Resource<T>) {
 export function useWalletsData() { return useResource(useFinanceStore().wallets); }
 export function useTransactionsData() { return useResource(useFinanceStore().transactions); }
 export function useIncomeData() { return useResource(useFinanceStore().income); }
+
+// Observe already loaded records without fetching income on dashboard startup.
+export function useGardenLevel() {
+  const { transactions, income } = useFinanceStore();
+  const rows = useSyncExternalStore(transactions.subscribe, transactions.getSnapshot, transactions.getServerSnapshot).data;
+  const count = useSyncExternalStore(income.subscribe, income.getSnapshot, income.getServerSnapshot).data?.length;
+  const [known, setKnown] = useState(0);
+  useEffect(() => {
+    const key = 'moncinox:garden-income:v1';
+    try {
+      if (count !== undefined) localStorage.setItem(key, String(Math.min(30, count)));
+      else setKnown(Math.min(30, Math.max(0, Number(localStorage.getItem(key)) || 0)));
+    } catch { /* Artwork can use this session alone. */ }
+  }, [count]);
+  return useMemo(() => gardenLevel(rows ?? [], count ?? known), [rows, count, known]);
+}
 
 // Mutation responses update every mounted route without a full router refresh.
 export function useWallet() {

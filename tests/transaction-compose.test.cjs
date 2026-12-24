@@ -68,6 +68,14 @@ function device(t, initialSource) {
 const people = value => value.nodes.filter(node => node.props?.className === 'compose-person');
 const newForm = () => form({ onSave: async () => {}, onClose: () => {} });
 
+test('dragging the plus to a wallet only preselects that wallet for this form', t => {
+  const values = device(t, 'Saya');
+  const dragged = form({ source: 'Pacar_Saya', onSave: async () => {}, onClose: () => {} });
+  assert.equal(people(dragged)[1].props['aria-pressed'], true);
+  assert.equal(values.get('moncinox:transaction-source:v1'), 'Saya');
+  assert.equal(people(newForm())[0].props['aria-pressed'], true);
+});
+
 test('new forms remember explicit wallet choices across closing/reopening without requiring a transaction', t => {
   const values = device(t);
   assert.equal(people(newForm())[0].props['aria-pressed'], true);

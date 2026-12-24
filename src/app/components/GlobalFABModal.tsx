@@ -2,12 +2,12 @@
 
 import { useState } from 'react';
 import { usePathname } from 'next/navigation';
-import FloatingActionButton from './FloatingActionButton';
+import FloatingActionButton, { type Launch } from './FloatingActionButton';
 import { CompanionGuide } from './CompanionTravel';
 import AddTransactionModal from './AddTransactionModal';
 
 export default function GlobalFABModal() {
-  const [origin, setOrigin] = useState<{ x: number; y: number } | null>(null);
+  const [origin, setOrigin] = useState<Launch | null>(null);
   const pathname = usePathname();
 
   return (

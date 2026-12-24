@@ -1,6 +1,7 @@
 'use client';
 
 import HistoryGroups from '@/app/components/HistoryGroups';
+import { openHistoryTool } from '@/app/lib/history-tools';
 import EmptyHistory from '@/app/components/EmptyHistory';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -74,7 +75,10 @@ export default function PemasukanClientView() {
       {(incomeData.data || historyRows.length > 0) && (view === 'grafik' ? <LedgerChart entries={entries} income /> : <>
         <div className="ledger-section-heading"><h2>Riwayat pemasukan</h2><span>{historyRows.length} catatan</span></div>
         {historyRows.length ? <HistoryGroups items={historyRows.slice(0, visibleCount)} scope={filterKey + search} getDate={item => item.createdAt} renderRow={(item, arriving) => <li key={item.id} className={`ledger-row${arriving ? ' history-arriving' : ''}${item.syncState ? ' history-pending' : ''}`}>
-          <div className="ledger-row-main"><span className="ledger-row-icon" aria-hidden="true">{item.syncState ? <FiClock /> : <FiArrowDownLeft />}</span><div className="ledger-row-description"><h3>Uang saku {personName(item.sumber)}</h3><p>{calendarDateLabel(calendarDateKey(item.createdAt))}</p></div><strong className="ledger-amount">+{rupiah(item.jumlah)}</strong></div>
+          <div className="ledger-row-main">
+            {!item.syncState && <button type="button" className="receipt-hit" aria-haspopup="dialog"
+              aria-label={`Buka struk pemasukan ${personName(item.sumber)}`} onClick={() => openHistoryTool({ receipt: item })} />}
+            <span className="ledger-row-icon" aria-hidden="true">{item.syncState ? <FiClock /> : <FiArrowDownLeft />}</span><div className="ledger-row-description"><h3>Uang saku {personName(item.sumber)}</h3><p>{calendarDateLabel(calendarDateKey(item.createdAt))}</p></div><strong className="ledger-amount">+{rupiah(item.jumlah)}</strong></div>
           <div className="ledger-row-footer"><span className="ledger-tag">{item.syncState ? syncLabel(item) : 'Pemasukan'}</span>{item.syncState ? <QueuedTransactionActions transaction={{ ...item, tipe: 'pengeluaran', tanggal: item.createdAt, keterangan: 'Uang saku' }} /> : <div className="ledger-row-actions"><button type="button" aria-label={`Edit pemasukan ${personName(item.sumber)} ${rupiah(item.jumlah)}`} onClick={() => setItemToEdit(item)}><FiEdit2 aria-hidden="true" />Edit</button><button type="button" aria-label={`Hapus pemasukan ${personName(item.sumber)} ${rupiah(item.jumlah)}`} onClick={() => setItemToDelete(item)}><FiTrash2 aria-hidden="true" />Hapus</button></div>}</div>
           {item.syncState === 'blocked' && item.syncError && <p className="history-sync-error">{item.syncError}</p>}
         </li>} /> : <EmptyHistory hint="Coba pilih periode lain atau tambah uang saku." />}

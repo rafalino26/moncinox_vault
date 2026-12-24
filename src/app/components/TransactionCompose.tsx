@@ -13,6 +13,7 @@ import { ChristmasCardIllustration, ChristmasFieldDecoration } from './Christmas
 import { readTransactionSource, rememberTransactionSource, type TransactionSource } from '../lib/transaction-source-preference';
 
 interface ComposeProps {
+  source?: TransactionSource;
   launchOrigin?: { x: number; y: number };
   onClose: () => void;
   onSave: (input: PendingInput) => Promise<void>;
@@ -25,12 +26,12 @@ interface ComposeProps {
   incomeDetails?: boolean;
 }
 
-export default function TransactionCompose({ launchOrigin, onClose, onSave, initial, title = 'Catat transaksi', subtitle = 'beli apa hari iniww', submitLabel = 'Simpan catatan', income = false, incomeDetails = false, retryOnly = false }: ComposeProps) {
+export default function TransactionCompose({ launchOrigin, source, onClose, onSave, initial, title = 'Catat transaksi', subtitle = 'beli apa hari iniww', submitLabel = 'Simpan catatan', income = false, incomeDetails = false, retryOnly = false }: ComposeProps) {
   const formId = useId();
   const [displayValue, setDisplayValue] = useState(initial ? new Intl.NumberFormat('id-ID').format(initial.jumlah) : '');
   const [realValue, setRealValue] = useState(initial ? String(initial.jumlah) : '');
   const [tipe, setTipe] = useState<'pengeluaran' | 'tabungan'>(initial?.tipe || 'pengeluaran');
-  const [sumber, setSumber] = useState<TransactionSource>(() => initial?.sumber ?? (income ? 'Saya' : readTransactionSource()));
+  const [sumber, setSumber] = useState<TransactionSource>(() => initial?.sumber ?? source ?? (income ? 'Saya' : readTransactionSource()));
   const [keterangan, setKeterangan] = useState(initial?.keterangan || '');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submitLock = useRef(false);

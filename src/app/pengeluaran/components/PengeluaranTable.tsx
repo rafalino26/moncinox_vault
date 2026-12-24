@@ -7,6 +7,7 @@ import { calendarDateKey, calendarDateLabel } from '../../lib/dates';
 import { personName, rupiah } from '../../lib/ledger';
 import QueuedTransactionActions from '../../components/QueuedTransactionActions';
 import { syncLabel } from '../../lib/transaction-history';
+import { openHistoryTool } from '../../lib/history-tools';
 
 export default function PengeluaranTable({ data, onDelete, onEdit, totalPengeluaran, totalTabungan, scope }: {
   data: HistoryTransaction[]; onDelete: (transaction: Transaction) => void; onEdit: (transaction: Transaction) => void;
@@ -15,7 +16,10 @@ export default function PengeluaranTable({ data, onDelete, onEdit, totalPengelua
 }) {
   return <>
     {data.length ? <HistoryGroups items={data} scope={scope} getDate={transaction => transaction.tanggal} renderRow={(transaction, arriving) => <li className={`ledger-row${arriving ? ' history-arriving' : ''}${transaction.syncState ? ' history-pending' : ''}`} key={transaction.id}>
-      <div className="ledger-row-main"><span className="ledger-row-icon" aria-hidden="true">{transaction.syncState ? <FiClock /> : transaction.tipe === 'tabungan' ? <FiBookmark /> : <FiArrowUpRight />}</span>
+      <div className="ledger-row-main">
+        {!transaction.syncState && <button type="button" className="receipt-hit" aria-haspopup="dialog"
+          aria-label={`Buka struk ${transaction.keterangan}`} onClick={() => openHistoryTool({ receipt: transaction })} />}
+        <span className="ledger-row-icon" aria-hidden="true">{transaction.syncState ? <FiClock /> : transaction.tipe === 'tabungan' ? <FiBookmark /> : <FiArrowUpRight />}</span>
         <div className="ledger-row-description"><h3>{transaction.keterangan}</h3><p>{personName(transaction.sumber)}<span>·</span>{calendarDateLabel(calendarDateKey(transaction.tanggal))}</p></div>
         <strong className="ledger-amount">{transaction.tipe === 'pengeluaran' ? '−' : ''}{rupiah(transaction.jumlah)}</strong>
       </div>

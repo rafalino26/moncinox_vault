@@ -1,0 +1,43 @@
+.timeline { display: grid; gap: 12px; min-width: 0; }
+.past-switch { display: flex; background: var(--night-soft,#f3eafa); border-radius: 16px; padding: 4px; }
+.past-switch button { flex: 1; font-size: 12px; font-weight: 700; cursor: pointer; min-height: 38px; border-radius: 13px; }
+.past-switch button[aria-pressed=true] { background: var(--night-selected,#fff); box-shadow: 0 2px 6px #29134012; }
+.past-date,.past-controls { display: grid; grid-template-columns: 40px minmax(0,1fr) 40px; gap: 7px; align-items: center; }
+.past-date > button,.past-controls > button:not(.past-primary) { display: grid; place-items: center; height: 42px; cursor: pointer; font-size: 18px; background: var(--night-soft,#f6efff); border-radius: 14px; }
+.past-shell button:disabled { opacity: .4; cursor: default; }
+.past-date .date-picker-trigger { font-size: 12px; padding: 8px; min-height: 42px; }
+.past-scene { text-align: center; border-radius: 24px; padding: 20px 12px 10px; background: radial-gradient(ellipse at 50% 0%,var(--night-selected,#e7d3fa),transparent 70%),var(--night-soft,#f8f0ff); font-weight: 650; font-size: 12px; }
+.past-character { display: grid; place-items: center; position: relative; width: 120px; margin: auto auto 7px; }
+.past-character > .festive-sticker { height: clamp(55px,11dvh,96px); }
+.past-character::before,.past-character::after { content:'✦'; position: absolute; top: 15%; left: 1%; color: var(--night-accent,#ab7ac4); font-size: 22px; }
+.past-character::after { left: auto; right: 0; top: 48%; font-size: 14px; }
+.past-value { display: block; font-size: clamp(21px,6vw,27px); font-weight: 850; letter-spacing: -.04em; overflow-wrap: anywhere; }
+.past-event { display: grid; align-content: center; min-height: 69px; background: var(--night-surface,#ffffffc9); border-radius: 15px; margin-top: 10px; padding: 8px; overflow-wrap: anywhere; }
+.past-event small,.past-note,.past-days small { color: var(--night-muted,#805b96); font-size: 11px; }
+.past-event strong { font-size: 15px; }
+.past-event span { overflow: auto; max-height: 4.5em; }
+.past-days,.past-ends { display: flex; flex-wrap: wrap; justify-content: space-between; font-size: 12px; }
+.past-days input { width: 100%; height: 30px; accent-color: var(--brand-solid,#885aa6); cursor: ew-resize; }
+.past-ends span { max-width: 49%; overflow-wrap: anywhere; }
+.past-ends b { display: block; }
+.past-ends span:last-child { text-align: right; }
+.past-note { line-height: 1.5; }
+.past-primary { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 10px; width: 100%; min-height: 44px; border-radius: 15px; background: var(--brand-solid,#714492); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
+.ticket-slot { height: 10px; border-radius: 10px; background: var(--night-ink,#53326c); box-shadow: inset 0 3px 4px #210d2c55; }
+.ticket-window { margin: -5px 9px 14px; overflow: hidden; padding: 0 6px 9px; }
+.ticket-paper { display: grid; justify-items: center; padding: 24px 16px 26px; text-align: center; background: var(--night-soft,#f7effe); color: var(--night-ink,#572d72); font-size: 13px; mask: radial-gradient(circle at 50% 100%,transparent 5px,#000 5.5px) center bottom / 16px 100% repeat-x; }
+.ticket-paper h3 { margin: 20px auto 3px; font-weight: 650; overflow-wrap: anywhere; max-width: 100%; }
+.ticket-paper strong { font-size: clamp(20px,6vw,26px); font-weight: 850; overflow-wrap: anywhere; }
+.ticket-paper dl { width: 100%; display: grid; grid-template-columns: auto 1fr; gap: 8px; padding: 16px 0; text-align: left; border-block: 1px dashed var(--night-muted,#bc9fce); margin: 18px 0 24px; font-size: 12px; }
+.ticket-paper dd { text-align: right; font-weight: 700; }
+.ticket-paper small { font-weight: 750; letter-spacing: .06em; }
+.ticket-paper .festive-sticker { margin-bottom: 6px; }
+.ticket-code { width: 126px; height: 19px; margin-top: 12px; background: repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 3px,currentColor 3px 6px,transparent 6px 10px,currentColor 10px 12px,transparent 12px 13px); }
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-decorations=calm]) .ticket-paper { animation: feed-paper .6s cubic-bezier(.23,.69,.33,1); }
+  html:not([data-decorations=calm]) .past-character { animation: world-hop .53s ease; }
+  html:not([data-decorations=calm]) .past-character[data-tone=coin] { animation: deposit-hop .5s ease; }
+  html:not([data-decorations=calm]) .past-event { animation: history-unfold .2s ease; }
+}
+@keyframes deposit-hop { 45% { transform: scale(.91) rotate(-9deg); } }
+@keyframes feed-paper { from { transform: translateY(-100%); } 53% { transform: translateY(-26%); } 65% { transform: translateY(-26%); } }

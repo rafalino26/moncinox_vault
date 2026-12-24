@@ -6,6 +6,7 @@ import BottomNav from './components/BottomNav';
 import GlobalFABModal from './components/GlobalFABModal';
 import ChristmasScene from './components/ChristmasScene';
 import AppWelcome from './components/AppWelcome';
+import HistoryTools from './components/HistoryTools';
 import { Atmosphere } from './components/PlayfulMotion';
 import ConfirmedLanding from './components/CompanionTravel';
 import ThemeProvider from './components/ThemeProvider';
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
           {/* Global Floating Action Button (+) & Modal Transaksi (Ada di semua halaman) */}
           <GlobalFABModal />
+          <HistoryTools />
         </WalletProvider>
         </ThemeProvider>
       </body>

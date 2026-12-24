@@ -2,7 +2,9 @@
 
 import AnimatedBalance from './AnimatedBalance';
 import MiniWorld from './MiniWorld';
-import { useState } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { openHistoryTool } from '../lib/history-tools';
+import type { TransactionSource } from '../lib/transaction-source-preference';
 import Image from './FestiveImage';
 import { ChristmasTrim } from './ChristmasDecor';
 import AddUangSakuModal from './AddUangSakuModal';
@@ -16,6 +18,31 @@ export default function StatCards({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedPerson, setSelectedPerson] = useState<'Saya' | 'Pacar_Saya' | null>(null);
 
+  const hold = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const pressed = useRef(false);
+  const cancel = () => clearTimeout(hold.current);
+  useEffect(() => cancel, []);
+  const gesture = (owner: TransactionSource) => ({
+    onPointerDown(event: PointerEvent<HTMLDivElement>) {
+      cancel(); pressed.current = false;
+      if (event.button !== 0 || !event.isPrimary) return;
+      const { clientX, clientY } = event;
+      origin.current = { clientX, clientY };
+      hold.current = setTimeout(() => {
+        pressed.current = true;
+        openHistoryTool({ owner, replay: false });
+      }, 490);
+    },
+    onPointerMove(event: PointerEvent<HTMLDivElement>) {
+      if (Math.hypot(event.clientX - origin.current.clientX, event.clientY - origin.current.clientY) > 10) cancel();
+    },
+    onPointerLeave: cancel, onPointerCancel: cancel, onPointerUp: cancel,
+    onClickCapture(event: React.MouseEvent) {
+      if (pressed.current && event.detail > 0) { event.stopPropagation(); event.preventDefault(); }
+      pressed.current = false;
+    },
+  });
+  const origin = useRef({ clientX: 0, clientY: 0 });
   const handleCardClick = (person: 'Saya' | 'Pacar_Saya') => {
     setSelectedPerson(person);
     setIsModalOpen(true);
@@ -36,7 +63,7 @@ export default function StatCards({
           {/* Kartu Dompet 1: Puskasw (Saya / Rafa) */}
           <div 
             data-wallet-person="Saya" role="button" tabIndex={0} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); handleCardClick('Saya'); } }}
-            onClick={() => handleCardClick('Saya')}
+            {...gesture('Saya')} onClick={() => handleCardClick('Saya')}
             className="group relative bg-gradient-to-br from-[#3b126d] via-[#4c1d86] to-[#250849] text-white p-4 sm:p-5 rounded-[26px] shadow-lg shadow-purple-950/20 border border-purple-700/50 cursor-pointer transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] overflow-hidden flex flex-col justify-between min-h-[120px] sm:min-h-[135px]"
             title="Klik untuk tambah uang saku Puskasw"
           >
@@ -84,7 +111,7 @@ export default function StatCards({
           {/* Kartu Dompet 2: Miskasw (Pacar_Saya / Monik) */}
           <div 
             data-wallet-person="Pacar_Saya" role="button" tabIndex={0} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); handleCardClick('Pacar_Saya'); } }}
-            onClick={() => handleCardClick('Pacar_Saya')}
+            {...gesture('Pacar_Saya')} onClick={() => handleCardClick('Pacar_Saya')}
             className="group relative bg-white/95 text-slate-900 p-4 sm:p-5 rounded-[26px] shadow-lg shadow-purple-200/40 border-2 border-[#d9b3ff] cursor-pointer transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] overflow-hidden flex flex-col justify-between min-h-[120px] sm:min-h-[135px]"
             title="Klik untuk tambah uang saku Miskasw"
           >

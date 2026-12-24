@@ -3,6 +3,7 @@
 import Image from './FestiveImage';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { motionAllowed } from '../lib/motion-preferences';
 
 export function StitchRocket({ compact = false }: { compact?: boolean }) {
   return <div className="stitch-rocket">
@@ -94,14 +95,56 @@ export function StitchFlight({ compact = false }: { compact?: boolean }) {
   </span>;
 }
 
+function PlayRocket() {
+  const gesture = useRef<{ pointer: number; x: number; y: number; dx: number; dy: number; at: number } | null>(null);
+  const flight = useRef<Animation | undefined>(undefined);
+  useEffect(() => () => flight.current?.cancel(), []);
+  function release(el: HTMLButtonElement, canceled = false) {
+    const drag = gesture.current;
+    gesture.current = null;
+    el.style.removeProperty('transform');
+    if (!drag || !motionAllowed()) return;
+    const { dx, dy } = drag;
+    const tap = Math.hypot(dx, dy) < 6;
+    const factor = canceled ? 1 : 1 + Math.min(.6, 130 / Math.max(1, performance.now() - drag.at));
+    const drift = (x: number, y: number) => `translate(${x}px,${y}px) rotate(${x / 3}deg)`;
+    flight.current = el.animate([
+      { transform: drift(dx,dy) },
+      { transform: tap && !canceled ? 'translateY(-52px) rotate(14deg)' : drift(dx*factor,dy*factor), offset: .28 },
+      { transform: drift(-dx*.1,6), offset: .8 }, { transform: drift(0,0) },
+    ], { duration: canceled ? 180 : 540, easing: 'ease-out' });
+  }
+  const down = (el: HTMLButtonElement, pointer: number, x: number, y: number) => {
+    flight.current?.cancel();
+    gesture.current = { pointer, x, y, dx: 0, dy: 0, at: performance.now() };
+    if (pointer >= 0) el.setPointerCapture(pointer);
+  };
+  return <button type="button" className="play-rocket" aria-label="Mainkan roket" onPointerDown={event => {
+    if (event.isPrimary && event.button === 0 && motionAllowed()) down(event.currentTarget, event.pointerId, event.clientX, event.clientY);
+  }} onPointerMove={event => {
+    const drag = gesture.current;
+    if (!drag || drag.pointer !== event.pointerId) return;
+    const bound = Math.min(130, innerWidth * .32);
+    drag.dx = Math.min(bound, Math.max(-bound, event.clientX - drag.x));
+    drag.dy = Math.min(120, Math.max(-150, event.clientY - drag.y));
+    event.currentTarget.style.transform = `translate(${drag.dx}px,${drag.dy}px) rotate(${drag.dx/3}deg)`;
+  }} onPointerUp={event => { if (gesture.current?.pointer === event.pointerId) release(event.currentTarget); }}
+    onLostPointerCapture={event => { if (gesture.current) release(event.currentTarget, true); }}
+    onClick={event => {
+      if (!event.detail && motionAllowed()) { down(event.currentTarget,-1,0,0); release(event.currentTarget); }
+    }}>
+    <span className="stitch-rocket-launch" aria-hidden="true"><StitchRocket /></span>
+  </button>;
+}
+
 export function StitchLoading({ centered = false }: { centered?: boolean }) {
-  return <div className={`stitch-loading-scene${centered ? ' stitch-loading-centered' : ''}`} role="status" aria-live="polite">
-    <div className="stitch-rocket-stage" aria-hidden="true">
+  return <div className={`stitch-loading-scene${centered ? ' stitch-loading-centered' : ''}`}>
+    <div className="stitch-rocket-stage">
       <span className="stitch-rocket-spark spark-one" /><span className="stitch-rocket-spark spark-two" />
       <span className="stitch-rocket-streak streak-one" /><span className="stitch-rocket-streak streak-two" /><span className="stitch-rocket-streak streak-three" />
-      <div className="stitch-rocket-launch"><StitchRocket /></div>
+      <PlayRocket />
     </div>
-    <p>Memuat data<span className="stitch-rocket-ellipsis" aria-hidden="true">…</span></p>
+    <p role="status" aria-live="polite">Memuat data<span className="stitch-rocket-ellipsis" aria-hidden="true">…</span></p>
   </div>;
 }
 

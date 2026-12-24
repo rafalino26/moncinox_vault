@@ -54,6 +54,8 @@ test('redesigned transaction rows keep accessible edit/delete actions connected 
     React.Children.forEach(element.props.children, walk);
   }
   walk(tree);
+  const receipt = buttons.shift();
+  assert.match(receipt.props['aria-label'], /Buka struk Makan bareng/);
   assert.equal(buttons.length, 2);
   assert.match(buttons[0].props['aria-label'], /Edit transaksi Makan bareng/);
   assert.match(buttons[1].props['aria-label'], /Hapus transaksi Makan bareng/);

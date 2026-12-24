@@ -5,6 +5,7 @@ import { FiClock, FiTrendingDown, FiTrendingUp } from 'react-icons/fi';
 import QueuedTransactionActions from './QueuedTransactionActions';
 import { syncLabel } from '../lib/transaction-history';
 import { dashboardHistoryPeriods } from '../lib/history-days';
+import { openHistoryTool } from '../lib/history-tools';
 
 function dayStatus(rows: HistoryTransaction[]) {
   if (rows.some(row => row.syncState === 'blocked')) return 'Perlu diperiksa';
@@ -25,8 +26,11 @@ export default function TransactionList({ transactions }: { transactions: Histor
           <li
             key={t.id}
             data-history-id={t.id}
+            style={{ position: 'relative' }}
             className={`${arriving ? 'history-arriving ' : ''}${t.syncState ? 'history-pending ' : ''}bg-white/95 p-3.5 sm:p-4 rounded-[22px] border border-purple-100/70 shadow-xs flex justify-between items-center gap-3 transition-colors hover:bg-white`}
           >
+            {!t.syncState && <button type="button" className="receipt-hit" aria-haspopup="dialog"
+              aria-label={`Buka struk ${t.keterangan}`} onClick={() => openHistoryTool({ receipt: t })} />}
             <div className="flex items-center space-x-3 min-w-0 flex-1">
               {/* Ikon Lingkaran Kiri */}
               <div

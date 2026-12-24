@@ -1,0 +1,38 @@
+.history-heading .wrapped-trigger { padding-inline: 10px; }
+.history-heading .replay-trigger svg { transform: none; }
+@media (max-width: 480px) {
+  .history-heading .replay-trigger span { display: none; }
+  .history-heading .replay-trigger { width: 40px; flex-shrink: 0; }
+}
+@media (max-width: 370px) {
+  .history-heading { gap: 4px; }
+  .history-heading .wrapped-trigger { padding-inline: 7px; }
+  .history-heading .wrapped-trigger:not(.replay-trigger) svg { display: none; }
+}
+.ledger-row-main { position: relative; }
+.receipt-hit { position: absolute; z-index: 1; inset: 0; width: 100%; border-radius: inherit; cursor: pointer; }
+.receipt-hit:focus-visible { outline: 2px solid var(--night-accent,#8d62b5); outline-offset: 1px; }
+.past-dialog { position: fixed; inset: 0; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; margin: auto; width: min(400px,94vw); border-radius: 28px; background: var(--night-surface,#fffbff); color: var(--night-ink,#54346a); box-shadow: 0 24px 72px #21103238; }
+.past-dialog::backdrop { background: #1e102a88; }
+.past-shell { padding: clamp(13px,4vw,20px); font-size: 13px; }
+.past-shell > header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; }
+.past-shell > header h2 { font-size: 21px; font-weight: 800; letter-spacing: -.04em; }
+.past-close { display: grid; place-items: center; border-radius: 50%; cursor: pointer; width: 40px; height: 40px; background: var(--night-soft,#f4ecfc); font-size: 18px; }
+[data-wallet-person], [data-wallet-person] img, .play-rocket, .play-rocket img { -webkit-user-drag: none; -webkit-touch-callout: none; user-select: none; }
+[data-wallet-person][data-drop] { outline: 2px dashed var(--night-accent,#855baf); outline-offset: -6px; }
+[data-wallet-person][data-drop=active] { outline: 4px solid var(--scene-mid,#d7b6ff); outline-offset: -5px; scale: 1.03; }
+[data-dragging=true] { z-index: 60; opacity: .85; }
+[data-dragging=true] .fab-character { scale: 1.4; }
+.stitch-rocket-stage .play-rocket { position: absolute; left: 51px; top: 30px; width: 88px; height: 128px; touch-action: none; cursor: grab; }
+.play-rocket:active { cursor: grabbing; }
+.play-rocket .stitch-rocket-launch { inset: 0; pointer-events: none; }
+.garden-action { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mini-world .tree-visitor { position: absolute; left: 25%; top: 14%; width: 10%; height: 39%; }
+@media (prefers-reduced-motion: no-preference) {
+  .mini-world[data-paused="false"][data-activity="fish"] .pond-fish { animation: fish-jump 1.4s ease-in-out 2; }
+  .mini-world[data-paused="false"][data-activity="water"] .garden-drops { animation: water-drops .7s ease-in 4; }
+  .mini-world[data-paused="false"][data-activity="water"] .garden-flowers { transform-origin: bottom; animation: world-hop 1s ease-in-out 3; }
+  .mini-world[data-paused="false"] .tree-visitor { animation: world-hop .8s ease 3; }
+}
+@keyframes fish-jump { 50% { transform: translate(-12px,-12px); } }
+@keyframes water-drops { to { opacity: .1; transform: translate(-6px,12px); } }

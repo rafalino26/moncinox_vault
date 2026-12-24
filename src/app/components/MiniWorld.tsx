@@ -3,14 +3,15 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from './FestiveImage';
 import { useTheme } from './ThemeProvider';
+import { useGardenLevel } from './WalletContext';
 import { timeScene } from '../lib/mini-world';
 import { motionAllowed } from '../lib/motion-preferences';
 import type { ConfirmedDelivery } from '../lib/offline-queue';
 
-type Activity = 'friend' | 'butterfly' | 'fall' | 'gift' | 'bag' | 'coin' | 'party';
+type Activity = 'friend' | 'butterfly' | 'fall' | 'gift' | 'bag' | 'coin' | 'party' | 'water' | 'fish' | 'visit';
 const hours = { morning: 'pagi', day: 'siang', sunset: 'sore', night: 'malam', midnight: 'tengah malam' };
 
-function Landscape({ night }: { night: boolean }) {
+function Landscape({ night, level }: { night: boolean; level: number }) {
   return <svg className="world-valley" viewBox="0 0 240 72" fill="none">
     {night ? <>
       <path d="M48 8a14 14 0 1 0 15 18A16 16 0 0 1 48 8" fill="#fff1bb"/>
@@ -29,10 +30,37 @@ function Landscape({ night }: { night: boolean }) {
     <path d="M0 68q69-19 124-10t116-8v22H0" fill="var(--meadow)"/>
     <path d="M14 68q57-22 115-5t111-4" stroke="#fff" strokeOpacity=".6" strokeWidth="3"/>
     <path d="M44 66h2m-12 1h1m125-2h2m43-5h1m-9 3h2" stroke="var(--pine)" strokeWidth="2" strokeLinecap="round"/>
+    {level >= 1 && <g className="garden-flowers">
+      {[37,48,59,153,162].map((x,i) => <g key={x} transform={`translate(${x} ${56 + i%2 * 4})`}>
+        <path d="M0 8V0m0 7-4-3m4 2 4-3" stroke="#608765" strokeWidth="1.6"/>
+        <path d="M0-2Q-5-7-3-1q-6 3 1 3 3 6 4 0 7-1 1-4 0-6-3 0" fill={i%2 ? '#fff' : '#ffadbc'}/>
+        <circle r="1.6" fill="#ffc341"/>
+      </g>)}
+    </g>}
+    {level >= 2 && <g><ellipse cx="187" cy="64" rx="21" ry="6" fill="#85c6d9" stroke="#fff9e5" strokeWidth="1.5"/>
+      <path d="M178 63h8m9 3h6" stroke="white" strokeLinecap="round"/>
+      <path className="pond-fish" d="M191 63q5-6 10 0l4-3v6l-4-3q-5 5-10 0" fill="#ffb565"/>
+    </g>}
+    {level >= 3 && <g stroke="var(--pine)" strokeWidth="1.6" strokeLinejoin="round">
+      <path d="M72 58V31M82 60V41m-10 5h10m-10 5h10m-10 5h10" />
+      <path d="M58 39q-12-5-3-15-1-11 11-11 7-10 15 0 14-1 12 11 7 14-10 16" fill="#90b995"/>
+      <path d="M60 29h24v14H60Z" fill="#fdd1a2"/><path d="M56 29 72 17l16 12Z" fill="var(--hill)"/>
+      <path d="M68 42v-9h8v9" fill="#fff4be"/>
+    </g>}
   </svg>;
 }
 
 function Prop({ activity }: { activity: Activity | null }) {
+  if (activity === 'visit') return <Image src="/stickers/stitchpink.png" width={22} height={29} sizes="28px" alt="" className="tree-visitor" />;
+  if (activity === 'fish' || activity === 'water') return <svg className="garden-action" viewBox="0 0 240 72" fill="none">
+    {activity === 'fish' ? <>
+      <path d="M130 45q25-39 56-22" stroke="#986344" strokeWidth="3" strokeLinecap="round"/>
+      <path d="M186 23v39" stroke="#fffcdf"/><circle cx="186" cy="61" r="3" fill="#f68971"/>
+    </> : <>
+      <path d="M84 40q7-17 14 1l6 15H83L68 40l16 6Z" fill="#76bdd2" stroke="#517b91" strokeWidth="1.5"/>
+      <path className="garden-drops" d="M61 44l-3 4m9-3-2 4m-9-6-5 3" stroke="#5ab4d4" strokeWidth="2" strokeLinecap="round"/>
+    </>}
+  </svg>;
   if (activity === 'friend') return <Image src="/stickers/stitchpink.png" width={37} height={47} sizes="38px" alt="" className="world-friend" />;
   if (!activity || activity === 'fall') return null;
   return <svg className="world-prop" viewBox="0 0 60 64" fill="none" stroke="var(--pine)" strokeWidth="2.2" strokeLinejoin="round">
@@ -46,6 +74,7 @@ function Prop({ activity }: { activity: Activity | null }) {
 
 export default function MiniWorld() {
   const { preference } = useTheme();
+  const level = useGardenLevel();
   const root = useRef<HTMLButtonElement>(null);
   const [scene, setScene] = useState<keyof typeof hours>(() => timeScene(new Date().getHours()));
   const [activity, setActivity] = useState<Activity | null>(null);
@@ -60,6 +89,7 @@ export default function MiniWorld() {
 
   useEffect(() => {
     const el = root.current!;
+    if (!motionAllowed()) setActivity(null);
     let visible = true;
     let hourTimer: ReturnType<typeof setTimeout>, surprise: ReturnType<typeof setTimeout>;
     const media = matchMedia('(prefers-reduced-motion: reduce)');
@@ -72,7 +102,11 @@ export default function MiniWorld() {
       const next = new Date(now); next.setMinutes(60, 0, 0);
       hourTimer = setTimeout(update, next.getTime() - now.getTime() + 50);
       if (motionAllowed()) surprise = setTimeout(() => {
-        if (!el.dataset.activity && !document.querySelector('dialog[open], .compose-backdrop')) play(Math.random() < .4 ? 'friend' : 'butterfly');
+        const options: Activity[] = ['friend', 'butterfly'];
+        if (level >= 1) options.push('water');
+        if (level >= 2) options.push('fish');
+        if (level >= 3) options.push('visit');
+        if (!el.dataset.activity && !document.querySelector('dialog[open], .compose-backdrop')) play(options[Math.floor(Math.random() * options.length)]);
         update();
       }, (preference.decorations === 'lively' ? 16000 : 37000) + Math.random() * 17000);
     };
@@ -90,17 +124,25 @@ export default function MiniWorld() {
     window.addEventListener('moncinox:confirmed', confirmed);
     window.addEventListener('moncinox:shake', shake);
     return () => {
-      clearTimeout(timer.current); clearTimeout(hourTimer); clearTimeout(surprise);
+      clearTimeout(hourTimer); clearTimeout(surprise);
       observer.disconnect(); media.removeEventListener('change', update);
       document.removeEventListener('visibilitychange', update);
       window.removeEventListener('moncinox:confirmed', confirmed);
       window.removeEventListener('moncinox:shake', shake);
     };
-  }, [preference.decorations]);
+  }, [preference.decorations, level]);
+  useEffect(() => () => clearTimeout(timer.current), []);
   return <button ref={root} type="button" className="mini-world" data-time={scene} data-activity={activity || undefined}
-    aria-label={'Sapa karakter di Mini World ' + hours[scene]} onClick={() => play(activity === 'friend' ? 'butterfly' : 'friend')}>
+    data-level={level} aria-label={'Sapa karakter di Mini World ' + hours[scene]} onClick={event => {
+      const rect = event.currentTarget.getBoundingClientRect();
+      const x = event.detail ? (event.clientX - rect.left) / rect.width : .5;
+      if (level >= 3 && x < .4 && event.clientY < rect.top + rect.height * .58) play('visit');
+      else if (level >= 1 && x < .4) play('water');
+      else if (level >= 2 && x > .65) play('fish');
+      else play(activity === 'friend' ? 'butterfly' : 'friend');
+    }}>
     <span aria-hidden="true">
-      <Landscape night={night} />
+      <Landscape night={night} level={level} />
       <span className="world-pet"><Image src="/stickers/stitchblue3.png" alt="" width={47} height={55} sizes="48px" />
         {night && !activity && <><i>z ᶻ</i><span className="world-blanket" /></>}
         {scene === 'day' && !activity && <span className="world-ball" />}

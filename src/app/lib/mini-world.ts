@@ -23,3 +23,12 @@ export function setSavingsGoal(value: number) {
 export function crossedGoal(total: number, added: number, goal: number) {
   return goal > 0 && total >= goal && total - added < goal;
 }
+
+export function gardenLevel(transactions: { tipe: string }[], incomeCount: number) {
+  let points = incomeCount;
+  for (const row of transactions) {
+    points += row.tipe === 'tabungan' ? 3 : 1;
+    if (points >= 30) break;
+  }
+  return points >= 30 ? 3 : points >= 12 ? 2 : points >= 3 ? 1 : 0;
+}
