@@ -10,7 +10,6 @@ import StatCards from './StatCards';
 import CollapsibleSection from './CollapsibleSection';
 import SpendingAnalysis from './SpendingAnalysis';
 import TransactionList from './TransactionList';
-import { filterTransactions } from '../lib/transaction-filters';
 import { StitchLoading } from './StitchMotion';
 import { monthKey, shiftMonth } from '../lib/monthly-recap';
 
@@ -70,12 +69,11 @@ export default function DashboardView() {
             <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
               History
             </h2>
-            <p className="text-xs text-slate-400 font-medium">30 hari terakhir</p>
           </div>
           {transactionData.data && <WrappedButton />}
         </div>
         <HistoryQueueError />
-        <TransactionList transactions={filterTransactions(history, { rentang: 'bulanan' })} />
+        <TransactionList transactions={history} />
       </div>
 
       {/* 4. Bagian Grafik & Tren */}

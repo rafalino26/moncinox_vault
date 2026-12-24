@@ -6,6 +6,8 @@
 @keyframes balance-buddy-hello { 0% { opacity: 0; transform: translateY(14px) rotate(-15deg) scale(.7); } 25%, 65% { opacity: 1; transform: translateY(-3px) rotate(8deg) scale(1); } 100% { opacity: 0; transform: translateY(8px) rotate(-5deg); } }
 .history-day-groups { display: grid; gap: 19px; }
 .history-folders { gap: 10px; }
+.history-day-empty { padding: 10px 15px 5px; color: var(--night-muted,#79558f); font-size: 12px; }
+.history-folders .empty-history { margin-top: 9px; }
 .history-day-toggle { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 17px; border: 1px solid var(--night-line,#e5d6f5); background: var(--night-surface,#ffffffb8); color: var(--night-ink,#5c387d); font-size: 13px; font-weight: 700; cursor: pointer; text-align: left; }
 .history-day-toggle[aria-expanded="true"] { background: var(--night-soft,#f6efff); }
 .history-day-toggle:focus-visible { outline: 2px solid var(--night-accent,#8a59b7); outline-offset: -3px; }

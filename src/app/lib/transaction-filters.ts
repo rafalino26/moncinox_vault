@@ -10,7 +10,7 @@ export type TransactionFilters = {
   to?: string | null;
 };
 
-export function filterTransactions(transactions: Transaction[], filters: TransactionFilters, now = new Date()) {
+export function filterTransactions<T extends Transaction>(transactions: T[], filters: TransactionFilters, now = new Date()) {
   const { rentang = 'harian', urutkan = 'terbaru', sumber, tipe, from, to } = filters;
   let start: Date | undefined;
   let end: Date | undefined;

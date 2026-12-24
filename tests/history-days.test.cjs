@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const load = require('./helpers/load-ts.cjs');
-const { historyDayLabel, groupHistoryDays } = load('src/app/lib/history-days.ts');
+const { historyDayLabel, groupHistoryDays, dashboardHistoryPeriods } = load('src/app/lib/history-days.ts');
 test('history labels handle year and month boundaries without changing a record date', () => {
   assert.equal(historyDayLabel('2026-12-07', '2026-12-07'), 'Hari ini');
   assert.equal(historyDayLabel('2026-12-06', '2026-12-07'), 'Kemarin');
@@ -17,7 +17,19 @@ test('history groups by displayed transaction day, sorts days newest first, and 
   assert.deepEqual(groupHistoryDays([], row => row.date), []);
 });
 
-test('dashboard keeps all 30 days after a busy day and only mounts the newest group initially', () => {
+test('dashboard dates include both recent days exactly once in a rolling 30-day list', () => {
+  const dates = ['2026-12-02', '2026-12-03', '2026-12-31', '2027-01-01', '2027-01-02'];
+  const rows = dates.map((id, index) => ({ id, tanggal: new Date(id + 'T12:00:00'), createdAt: new Date(100 - index) }));
+  const periods = dashboardHistoryPeriods(rows, '2027-01-01');
+  assert.deepEqual(periods.map(p => p.rows.map(row => row.id)), [
+    ['2027-01-01'], ['2026-12-31'], ['2027-01-01', '2026-12-31', '2026-12-03'],
+  ]);
+  const later = dashboardHistoryPeriods(rows, '2027-01-03');
+  assert.deepEqual(later.map(p => p.rows.length), [0, 1, 3]);
+  assert.deepEqual(dashboardHistoryPeriods([], '2027-01-01').map(p => p.rows.length), [0, 0, 0]);
+});
+
+test('dashboard opens today and yesterday and keeps all 30 days collapsed after a busy day', () => {
   const React = require('react');
   const { renderToStaticMarkup } = require('react-dom/server');
   const empty = () => null;
@@ -39,8 +51,9 @@ test('dashboard keeps all 30 days after a busy day and only mounts the newest gr
   }).default;
   const html = renderToStaticMarkup(React.createElement(Dashboard));
   assert.deepEqual([...html.matchAll(/class="history-day-toggle" aria-expanded="(true|false)"/g)].map(m => m[1]),
-    ['true', 'false', 'false', 'false']);
-  assert.deepEqual([...html.matchAll(/class="history-day-count">(\d+)/g)].map(m => Number(m[1])), [12, 2, 1, 1]);
-  assert.equal((html.match(/data-history-id=/g) || []).length, 12);
+    ['true', 'true', 'false']);
+  assert.match(html, /Hari ini.*Kemarin.*30 hari terakhir/);
+  assert.deepEqual([...html.matchAll(/class="history-day-count">(\d+)/g)].map(m => Number(m[1])), [12, 2, 16]);
+  assert.equal((html.match(/data-history-id=/g) || []).length, 14);
   assert.match(html, /Perlu diperiksa/);
 });
