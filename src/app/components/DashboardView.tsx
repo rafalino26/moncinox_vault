@@ -45,11 +45,6 @@ export default function DashboardView() {
     return <StitchLoading centered />;
   }
 
-  // History (Riwayat Transaksi Terbaru) dari state lokal (supaya bisa optimistic update)
-  const transactionList = (
-    <TransactionList transactions={filterTransactions(history, { rentang: 'bulanan' }).slice(0, 10)} />
-  );
-
   return (
     <PullRefresh onRefresh={refresh}><div className="space-y-6 sm:space-y-7 relative overflow-x-clip">
       <DataStatus
@@ -75,12 +70,12 @@ export default function DashboardView() {
             <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
               History
             </h2>
-            <p className="text-xs text-slate-400 font-medium">Last 30 Days</p>
+            <p className="text-xs text-slate-400 font-medium">30 hari terakhir</p>
           </div>
           {transactionData.data && <WrappedButton />}
         </div>
         <HistoryQueueError />
-        {transactionList}
+        <TransactionList transactions={filterTransactions(history, { rentang: 'bulanan' })} />
       </div>
 
       {/* 4. Bagian Grafik & Tren */}

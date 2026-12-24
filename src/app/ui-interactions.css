@@ -5,6 +5,21 @@
 .animated-balance[data-changing="true"] .balance-buddy { animation: balance-buddy-hello 700ms ease-out both; }
 @keyframes balance-buddy-hello { 0% { opacity: 0; transform: translateY(14px) rotate(-15deg) scale(.7); } 25%, 65% { opacity: 1; transform: translateY(-3px) rotate(8deg) scale(1); } 100% { opacity: 0; transform: translateY(8px) rotate(-5deg); } }
 .history-day-groups { display: grid; gap: 19px; }
+.history-folders { gap: 10px; }
+.history-day-toggle { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 17px; border: 1px solid var(--night-line,#e5d6f5); background: var(--night-surface,#ffffffb8); color: var(--night-ink,#5c387d); font-size: 13px; font-weight: 700; cursor: pointer; text-align: left; }
+.history-day-toggle[aria-expanded="true"] { background: var(--night-soft,#f6efff); }
+.history-day-toggle:focus-visible { outline: 2px solid var(--night-accent,#8a59b7); outline-offset: -3px; }
+.history-day-count { min-width: 23px; padding: 3px 6px; border-radius: 9px; background: var(--night-selected,#eaddf9); text-align: center; font-size: 11px; }
+.history-day-status { display: flex; align-items: center; gap: 4px; margin-left: auto; font-size: 10px; font-weight: 600; }
+.history-day-chevron { margin-left: auto; flex: none; width: 17px; height: 17px; }
+.history-day-status + .history-day-chevron { margin-left: 0; }
+.history-day-toggle[aria-expanded="true"] .history-day-chevron { transform: rotate(180deg); }
+.history-folders .history-day-rows { padding-block: 9px 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-decorations="calm"]) .history-day-chevron { transition: transform 160ms ease; }
+  html:not([data-decorations="calm"]) .history-folders .history-day-rows { animation: history-unfold 150ms ease-out; }
+}
+@keyframes history-unfold { from { opacity: .5; transform: translateY(-4px); } }
 .history-day-label { display: flex; align-items: center; gap: 8px; margin: 0 3px 9px; color: var(--night-muted, var(--brand-text, #8b6a9f)); font-size: 11px; font-weight: 650; }
 .history-day-label span { display: grid; place-items: center; min-width: 19px; height: 19px; border: 1px solid var(--night-line, var(--brand-line, #e8dbf1)); border-radius: 7px; font-size: 9px; }
 .history-day-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }

@@ -1,11 +1,33 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { FiChevronDown, FiClock } from 'react-icons/fi';
 import { calendarDateKey } from '../lib/dates';
 import { groupHistoryDays, historyDayLabel } from '../lib/history-days';
 
-export default function HistoryGroups<T extends { id: string }>({ items, getDate, renderRow, scope = '' }: {
+function CollapsibleDay({ day, label, count, latest, status, renderRows }: {
+  day: string; label: string; count: number; latest: boolean; status?: string; renderRows: () => ReactNode;
+}) {
+  const id = useId();
+  const [choice, setChoice] = useState<boolean>();
+  const expanded = choice ?? latest;
+  return <section className="history-day-group">
+    <h3>
+      <button type="button" className="history-day-toggle" aria-expanded={expanded} aria-controls={id}
+        onClick={() => setChoice(!expanded)}>
+        <time dateTime={day}>{label}</time>
+        <span className="history-day-count">{count}<span className="sr-only"> transaksi</span></span>
+        {status && <span className="history-day-status"><FiClock aria-hidden />{status}</span>}
+        <FiChevronDown className="history-day-chevron" aria-hidden />
+      </button>
+    </h3>
+    <div id={id} hidden={!expanded}>{expanded && renderRows()}</div>
+  </section>;
+}
+
+export default function HistoryGroups<T extends { id: string }>({ items, getDate, renderRow, scope = '', collapsible = false, dayStatus }: {
   items: T[]; getDate: (item: T) => Date | string; renderRow: (item: T, arriving: boolean) => ReactNode; scope?: string;
+  collapsible?: boolean; dayStatus?: (rows: T[]) => string | undefined;
 }) {
   const [today, setToday] = useState('');
   const [arriving, setArriving] = useState<Set<string>>(new Set());
@@ -31,9 +53,18 @@ export default function HistoryGroups<T extends { id: string }>({ items, getDate
     sync(); document.addEventListener('visibilitychange', sync);
     return () => { clearTimeout(timer); document.removeEventListener('visibilitychange', sync); };
   }, []);
-  return <div className="history-day-groups">{groupHistoryDays(items, getDate).map(([day, rows]) =>
-    <section className="history-day-group" key={day} aria-label={historyDayLabel(day, today)}>
-      <h3 className="history-day-label"><time dateTime={day}>{historyDayLabel(day, today)}</time><span>{rows.length}</span></h3>
-      <ul className="ledger-rows history-day-rows">{rows.map(item => renderRow(item, arriving.has(item.id)))}</ul>
-    </section>)}</div>;
+  return <div className={collapsible ? 'history-day-groups history-folders' : 'history-day-groups'}>
+    {groupHistoryDays(items, getDate).map(([day, rows], index) => {
+      const label = historyDayLabel(day, today);
+      const renderRows = () => <ul className="ledger-rows history-day-rows">
+        {rows.map(item => renderRow(item, arriving.has(item.id)))}
+      </ul>;
+      if (collapsible) return <CollapsibleDay key={day} day={day} label={label} count={rows.length}
+        latest={index === 0} status={dayStatus?.(rows)} renderRows={renderRows} />;
+      return <section className="history-day-group" key={day} aria-label={label}>
+        <h3 className="history-day-label"><time dateTime={day}>{label}</time><span>{rows.length}</span></h3>
+        {renderRows()}
+      </section>;
+    })}
+  </div>;
 }

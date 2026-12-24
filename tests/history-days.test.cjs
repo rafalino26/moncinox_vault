@@ -16,3 +16,31 @@ test('history groups by displayed transaction day, sorts days newest first, and 
   assert.equal(rows[0].id, 'a');
   assert.deepEqual(groupHistoryDays([], row => row.date), []);
 });
+
+test('dashboard keeps all 30 days after a busy day and only mounts the newest group initially', () => {
+  const React = require('react');
+  const { renderToStaticMarkup } = require('react-dom/server');
+  const empty = () => null;
+  const date = new Date();
+  const history = [...Array(12).fill(0), 1, 1, 5, 29, 30].map((age, i) => {
+    const tanggal = new Date(date.getFullYear(), date.getMonth(), date.getDate() - age, 12);
+    return { id: 'tx-' + i, tanggal, createdAt: tanggal, jumlah: 1000, keterangan: 'Catatan ' + i,
+      tipe: 'pengeluaran', sumber: 'Saya', syncState: age === 5 ? 'blocked' : undefined };
+  });
+  const TransactionList = load('src/app/components/TransactionList.tsx', {
+    './HistoryGroups': load('src/app/components/HistoryGroups.tsx').default,
+    './EmptyHistory': empty, './QueuedTransactionActions': empty,
+  }).default;
+  const Dashboard = load('src/app/components/DashboardView.tsx', {
+    'next/dynamic': () => empty, './PullRefresh': ({ children }) => children, './TransactionList': TransactionList,
+    './DataStatus': empty, './StatCards': empty, './CollapsibleSection': empty, './SpendingAnalysis': empty, './StitchMotion': {},
+    './WalletContext': { useDashboardRefresh: () => empty, useWalletsData: () => ({}), useTransactionsData: () => ({ data: history }),
+      useTransactionHistory: rows => rows, HistoryQueueError: empty },
+  }).default;
+  const html = renderToStaticMarkup(React.createElement(Dashboard));
+  assert.deepEqual([...html.matchAll(/class="history-day-toggle" aria-expanded="(true|false)"/g)].map(m => m[1]),
+    ['true', 'false', 'false', 'false']);
+  assert.deepEqual([...html.matchAll(/class="history-day-count">(\d+)/g)].map(m => Number(m[1])), [12, 2, 1, 1]);
+  assert.equal((html.match(/data-history-id=/g) || []).length, 12);
+  assert.match(html, /Perlu diperiksa/);
+});

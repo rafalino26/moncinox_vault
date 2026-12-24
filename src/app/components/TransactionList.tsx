@@ -5,11 +5,18 @@ import { FiClock, FiTrendingDown, FiTrendingUp } from 'react-icons/fi';
 import QueuedTransactionActions from './QueuedTransactionActions';
 import { syncLabel } from '../lib/transaction-history';
 
+function dayStatus(rows: HistoryTransaction[]) {
+  if (rows.some(row => row.syncState === 'blocked')) return 'Perlu diperiksa';
+  if (rows.some(row => row.syncState === 'waiting')) return 'Belum tersinkron';
+}
+
+const currency = new Intl.NumberFormat('id-ID');
+
 export default function TransactionList({ transactions }: { transactions: HistoryTransaction[] }) {
   return (
     <div className="space-y-3">
       {transactions.length > 0 ? (
-        <HistoryGroups items={transactions} getDate={t => t.tanggal} renderRow={(t, arriving) => (
+        <HistoryGroups collapsible dayStatus={dayStatus} items={transactions} getDate={t => t.tanggal} renderRow={(t, arriving) => (
           <li
             key={t.id}
             data-history-id={t.id}
@@ -58,7 +65,7 @@ export default function TransactionList({ transactions }: { transactions: Histor
                 t.tipe === 'pengeluaran' ? 'text-rose-500' : 'text-emerald-600'
               }`}
             >
-              {t.tipe === 'pengeluaran' ? '-' : '+'}Rp {new Intl.NumberFormat('id-ID').format(t.jumlah)}
+              {t.tipe === 'pengeluaran' ? '-' : '+'}Rp {currency.format(t.jumlah)}
             </p>
           </li>
         )} />
