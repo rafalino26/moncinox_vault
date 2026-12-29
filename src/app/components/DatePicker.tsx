@@ -17,10 +17,13 @@ export default function DatePicker({ id, label, value, onChange, min, max, disab
   const dialog = useRef<HTMLDialogElement>(null);
   const grid = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState('');
   const [focused, setFocused] = useState('');
   const [today, setToday] = useState('');
   const [month, setMonth] = useState('');
   const selected = parseCalendarDate(value);
+  const draftDate = parseCalendarDate(draft);
+  const canConfirm = draft ? dateAllowed(draft, min, max) : !required;
   const viewDate = parseCalendarDate(month);
   const days = calendarGrid(month);
   useEffect(() => {
@@ -38,10 +41,20 @@ export default function DatePicker({ id, label, value, onChange, min, max, disab
     if (disabled || !dialog.current || dialog.current.open) return;
     const now = calendarDateKey(new Date());
     const initial = clampCalendarDate(selected ? value : now, min, max);
+    setDraft(selected ? value : '');
     setToday(now); setFocused(initial); setMonth(initial.slice(0, 7) + '-01'); setOpen(true); dialog.current.showModal();
   };
-  const choose = (key: string) => { if (!dateAllowed(key, min, max)) return; onChange(key); close(); };
   const focusDay = (key: string) => { const next = clampCalendarDate(key, min, max); setFocused(next); setMonth(next.slice(0, 7) + '-01'); };
+  const choose = (key: string) => {
+    if (!dateAllowed(key, min, max)) return;
+    setDraft(key);
+    focusDay(key);
+  };
+  const confirm = () => {
+    if (!canConfirm) return;
+    if (draft !== value) onChange(draft);
+    close();
+  };
   const handleKeys = (event: KeyboardEvent<HTMLDivElement>) => {
     const date = parseCalendarDate(focused); if (!date) return;
     if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); choose(focused); return; }
@@ -58,16 +71,35 @@ export default function DatePicker({ id, label, value, onChange, min, max, disab
     <button ref={trigger} id={id} type="button" className="date-picker-trigger" disabled={disabled} aria-label={`${label}: ${selected ? dateLabel.format(selected) : 'Pilih tanggal'}`} aria-haspopup="dialog" aria-expanded={open} aria-controls={`${uid}-dialog`} onClick={show}>
       <span>{selected ? dateLabel.format(selected) : 'Pilih tanggal'}</span><FiCalendar aria-hidden="true" />
     </button>
-    <dialog ref={dialog} id={`${uid}-dialog`} className="calendar-dialog" aria-labelledby={`${uid}-title`} onClose={() => setOpen(false)} onCancel={event => { event.preventDefault(); event.stopPropagation(); close(); }} onKeyDown={event => { event.stopPropagation(); if (event.key === 'Escape') { event.preventDefault(); close(); } }} onClick={event => { event.stopPropagation(); if (event.target === event.currentTarget) { const rect = event.currentTarget.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) close(); } }}>
-      <header className="calendar-heading"><div><p>PILIH TANGGAL</p><h2 id={`${uid}-title`}>{label}</h2></div><button type="button" className="calendar-close" aria-label="Tutup kalender" onClick={close}><FiX aria-hidden="true" /></button></header>
+    <dialog ref={dialog} id={`${uid}-dialog`} className="calendar-dialog" aria-labelledby={`${uid}-title`}
+      onClose={() => setOpen(false)} onClick={event => event.stopPropagation()}
+      onCancel={event => { event.preventDefault(); event.stopPropagation(); close(); }}
+      onKeyDown={event => { event.stopPropagation(); if (event.key === 'Escape') { event.preventDefault(); close(); } }}>
+      <header className="calendar-heading">
+        <div>
+          <p id={`${uid}-title`}>{label}</p>
+          <h2 aria-live="polite">{draftDate ? dateLabel.format(draftDate) : 'Pilih tanggal'}</h2>
+        </div>
+        <button type="button" className="calendar-close" aria-label="Tutup kalender" onClick={close}><FiX aria-hidden="true" /></button>
+      </header>
       <div className="calendar-month"><button type="button" aria-label="Bulan sebelumnya" disabled={!canMove(-1)} onClick={() => focusDay(moveCalendarMonth(focused, -1))}><FiChevronLeft aria-hidden="true" /></button><h3 aria-live="polite">{viewDate ? monthLabel.format(viewDate) : ''}</h3><button type="button" aria-label="Bulan berikutnya" disabled={!canMove(1)} onClick={() => focusDay(moveCalendarMonth(focused, 1))}><FiChevronRight aria-hidden="true" /></button></div>
       <div ref={grid} className="calendar-grid" role="grid" aria-label={viewDate ? monthLabel.format(viewDate) : 'Kalender'} onKeyDown={handleKeys}>
         <div className="calendar-week" role="row">{weekdays.map(day => <span key={day} role="columnheader">{day}</span>)}</div>
-        {Array.from({ length: 6 }, (_, week) => <div className="calendar-week" role="row" key={week}>{days.slice(week * 7, week * 7 + 7).map(key => <div role="gridcell" key={key} aria-selected={key === value}><button type="button" data-date={key} data-outside={key.slice(0, 7) !== month.slice(0, 7)} className="calendar-day" aria-label={dateLabel.format(parseCalendarDate(key)!)} aria-current={key === today ? 'date' : undefined} tabIndex={key === focused ? 0 : -1} disabled={!dateAllowed(key, min, max)} onFocus={() => setFocused(key)} onClick={() => choose(key)}>
-          <span>{Number(key.slice(-2))}</span>{key === value && <svg className="calendar-scribble" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M39 10C26 0 4 9 5 27S29 49 40 35 47 8 30 5C12 1 0 19 8 34" /></svg>}
+        {Array.from({ length: 6 }, (_, week) => <div className="calendar-week" role="row" key={week}>{days.slice(week * 7, week * 7 + 7).map(key => <div role="gridcell" key={key} aria-selected={key === draft}><button type="button" data-date={key} data-outside={key.slice(0, 7) !== month.slice(0, 7)} className="calendar-day" aria-label={dateLabel.format(parseCalendarDate(key)!)} aria-current={key === today ? 'date' : undefined} tabIndex={key === focused ? 0 : -1} disabled={!dateAllowed(key, min, max)} onFocus={() => setFocused(key)} onClick={() => choose(key)}>
+          <span>{Number(key.slice(-2))}</span>{key === draft && <svg className="calendar-scribble" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M39 10C26 0 4 9 5 27S29 49 40 35 47 8 30 5C12 1 0 19 8 34" /></svg>}
         </button></div>)}</div>)}
       </div>
-      <footer className="calendar-footer"><div className="calendar-shortcuts"><button type="button" disabled={!dateAllowed(today, min, max)} onClick={() => choose(today)}>Hari ini</button>{!required && <button type="button" onClick={() => { onChange(''); close(); }}>Hapus pilihan</button>}</div><span className="calendar-character" aria-hidden="true"><Image src="/stickers/stitchblue3.png" alt="" width={58} height={68} sizes="58px" /></span></footer>
+      <div className="calendar-footer">
+        <div className="calendar-shortcuts">
+          <button type="button" disabled={!dateAllowed(today, min, max)} onClick={() => choose(today)}>Hari ini</button>
+          {!required && <button type="button" disabled={!draft} onClick={() => setDraft('')}>Hapus pilihan</button>}
+        </div>
+        <span className="calendar-character" aria-hidden="true"><Image src="/stickers/stitchblue3.png" alt="" width={58} height={68} sizes="58px" /></span>
+      </div>
+      <footer className="calendar-actions">
+        <button type="button" onClick={close}>Batal</button>
+        <button type="button" className="calendar-confirm" disabled={!canConfirm} onClick={confirm}>OK</button>
+      </footer>
     </dialog>
   </div>;
 }

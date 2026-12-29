@@ -24,3 +24,52 @@ test('calendar bounds reject invalid dates and clamp keyboard navigation to vali
   assert.equal(clampCalendarDate('2026-12-01','2026-12-07'), '2026-12-07');
   assert.equal(clampCalendarDate('2026-12-30',undefined,'2026-12-07'), '2026-12-07');
 });
+
+test('date picker keeps selections and clearing local until OK, and resets on cancel', () => {
+  const changes = [], state = [];
+  let index, nodes;
+  const DatePicker = load('src/app/components/DatePicker.tsx', {
+    './FestiveImage': () => null,
+    react: {
+      useEffect() {}, useLayoutEffect() {}, useId: () => 'calendar',
+      useRef: () => ({ current: { showModal() {}, close() {}, focus() {} } }),
+      useState(initial) {
+        const slot = index++;
+        return [state[slot] ?? initial, next => { state[slot] = next; }];
+      },
+    },
+  }).default;
+  const render = () => {
+    index = 0;
+    nodes = [];
+    function visit(node) {
+      if (Array.isArray(node)) return node.forEach(visit);
+      if (!node?.props) return;
+      nodes.push(node.props);
+      visit(node.props.children);
+    }
+    visit(DatePicker({ value: changes.at(-1) ?? '2026-12-07', label: 'Tanggal', onChange: key => changes.push(key) }));
+  };
+  const click = match => { nodes.find(match).onClick(); render(); };
+  const open = () => click(p => p.className === 'date-picker-trigger');
+  const marked = () => nodes.find(p => p['aria-selected'])?.children.props['data-date'];
+  render();
+  open();
+  click(p => p['data-date'] === '2026-12-08');
+  assert.equal(marked(), '2026-12-08');
+  assert.equal(nodes.find(p => p.className === 'date-picker-trigger')['aria-expanded'], true);
+  click(p => p.children === 'Batal');
+  open();
+  assert.equal(marked(), '2026-12-07');
+  click(p => p['data-date'] === '2026-12-08');
+  click(p => p['data-date'] === '2026-12-09');
+  assert.deepEqual(changes, []);
+  click(p => p.children === 'OK');
+  assert.deepEqual(changes, ['2026-12-09']);
+  open();
+  click(p => p.children === 'Hapus pilihan');
+  assert.equal(marked(), undefined);
+  assert.deepEqual(changes, ['2026-12-09']);
+  click(p => p.children === 'OK');
+  assert.deepEqual(changes, ['2026-12-09', '']);
+});
